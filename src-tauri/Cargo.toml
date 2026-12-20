@@ -1,0 +1,49 @@
+[package]
+name = "aetheris-app"
+version = "0.2.0"
+description = "Aetheris, a modding-focused Minecraft launcher"
+authors = ["Hayden"]
+edition = "2024"
+
+[lib]
+name = "aetheris_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "gzip"] }
+futures-util = "0.3"
+sha1 = "0.10"
+sha2 = "0.10"
+hex = "0.4"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+keyring = { version = "3", features = ["windows-native", "linux-native"] }
+igd-next = { version = "0.15", features = ["aio_tokio"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+regex = "1"
+dirs = "5"
+anyhow = "1"
+urlencoding = "2"
+flate2 = "1"
+tar = "0.4"
+toml = "0.8"
+md-5 = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_System_Threading"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

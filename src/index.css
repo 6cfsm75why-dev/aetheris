@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{color-scheme:dark}
+*{min-width:0}
+html,body{margin:0;height:100%;background:#0B0D11;color:#E6E9EF;overflow:hidden}
+body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(16,185,129,.35)}
+.scroll-thin::-webkit-scrollbar{width:8px;height:8px}.scroll-thin::-webkit-scrollbar-thumb{background:#2a303b;border-radius:8px}.scroll-thin::-webkit-scrollbar-track{background:transparent}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.07)}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:linear-gradient(to right,var(--c,#10B981) 0,var(--c,#10B981) var(--p,50%),#262b36 var(--p,50%));outline:none;cursor:pointer}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--c,#10B981);box-shadow:0 0 0 4px rgba(16,185,129,.18)}
+.rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--c,#10B981)}
+.rng:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(6,182,212,.4)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #06B6D4;outline-offset:2px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fade-up{animation:fadeUp .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+.shimmer{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}100%{box-shadow:0 0 0 10px rgba(16,185,129,0)}}
+.pulse-dot{animation:pulseRing 1.6s ease-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+.play-glow{box-shadow:0 10px 40px -8px rgba(16,185,129,.65),inset 0 1px 0 rgba(255,255,255,.35)}
+mark{background:rgba(250,204,21,.28);color:#fde68a;border-radius:2px;padding:0 1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,223 @@
+import os, sys, time, json, subprocess, glob, traceback
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.options import ArgOptions
+from selenium.webdriver.common.keys import Keys
+
+APP = '/home/claude/build/aetheris-app/src-tauri/target/debug/aetheris-app'
+DATA = '/tmp/aetheris-e2e/data'
+SHOTS = '/home/claude/e2e/shots'
+os.makedirs(SHOTS, exist_ok=True)
+only = sys.argv[1:]  # optional list of step names to run
+
+o = ArgOptions()
+o.set_capability('browserName', 'wry')
+o.set_capability('tauri:options', {'application': APP})
+d = webdriver.Remote(command_executor='http://127.0.0.1:4444', options=o)
+d.set_window_size(1440, 900)
+results = []
+
+def shot(n): d.save_screenshot(f'{SHOTS}/{n}.png')
+def X(t): return f"//*[contains(normalize-space(.), {json.dumps(t)}) and not(descendant::*[contains(normalize-space(.), {json.dumps(t)})])]"
+def find_text(t): return d.find_element(By.XPATH, X(t))
+def wait(cond, timeout=30, every=0.3, msg='condition'):
+    end = time.time() + timeout
+    last = None
+    while time.time() < end:
+        try:
+            r = cond()
+            if r: return r
+        except Exception as e: last = e
+        time.sleep(every)
+    raise TimeoutError(f'timed out waiting for {msg} ({last})')
+def wait_text(t, timeout=30): return wait(lambda: [e for e in d.find_elements(By.XPATH, X(t)) if e.is_displayed()], timeout, msg=repr(t))[0]
+def click_text(t, timeout=20):
+    def go():
+        cands = d.find_elements(By.XPATH, f"//button[normalize-space(.)={json.dumps(t)}]") + \
+                d.find_elements(By.XPATH, f"//button[contains(normalize-space(.), {json.dumps(t)})]") + \
+                d.find_elements(By.XPATH, f"//label[contains(normalize-space(.), {json.dumps(t)})]")
+        for el in cands:
+            if el.is_displayed() and el.is_enabled():
+                try: el.click()
+                except Exception: d.execute_script("arguments[0].click()", el)
+                return True
+        return False
+    wait(go, timeout, msg=f'click {t!r}')
+def click_css(css, timeout=20):
+    wait(lambda: d.find_element(By.CSS_SELECTOR, css).is_displayed() and d.find_element(By.CSS_SELECTOR, css).click() is None, timeout, msg=css)
+def body(): return d.find_element(By.TAG_NAME, 'body').text
+def nav(label): d.find_element(By.XPATH, f"//aside//button[@title={json.dumps(label)}]").click(); time.sleep(0.5)
+def type_into(css, text, clear=True):
+    el = wait(lambda: d.find_element(By.CSS_SELECTOR, css), 10, msg=css)
+    if clear:
+        el.send_keys(Keys.CONTROL, 'a'); el.send_keys(Keys.BACKSPACE)
+    el.send_keys(text)
+def inst_dirs(): return [p for p in glob.glob(f'{DATA}/gg.aetheris.launcher/instances/*') if os.path.isdir(p)]
+def inst_by_name(name):
+    for p in inst_dirs():
+        j = json.load(open(p + '/instance.json'))
+        if j['name'] == name: return p, j
+    return None, None
+
+def step(name):
+    def deco(fn):
+        if only and name not in only: return fn
+        t0 = time.time()
+        try:
+            fn(); results.append((name, 'PASS', round(time.time() - t0, 1), ''))
+        except Exception as e:
+            shot('FAIL-' + name)
+            results.append((name, 'FAIL', round(time.time() - t0, 1), f'{type(e).__name__}: {e}'.split('\n')[0][:300]))
+            traceback.print_exc()
+        print(results[-1], flush=True)
+        return fn
+    return deco
+
+time.sleep(2.5)
+
+@step('welcome')
+def _():
+    wait_text('Welcome to Aetheris', 20); shot('01-welcome')
+
+@step('settings')
+def _():
+    nav('Settings'); type_into('#set-cid', 'test-client-id-1234'); click_text('Save settings'); wait_text('Settings saved'); shot('02-settings')
+
+@step('signin')
+def _():
+    d.find_element(By.XPATH, "//header//button[.//*[contains(text(),'Sign in')] or .//*[contains(text(),'No account')]]").click()
+    click_text('Add Microsoft account')
+    wait_text('ABCD-EFGH', 15); shot('03-devicecode')
+    wait_text('Signed in as HaydenTest', 20)
+    time.sleep(1.5)
+    assert 'HaydenTest' in body(), 'account name not in top bar'
+    shot('04-signedin')
+
+@step('create_instance')
+def _():
+    nav('Library'); click_text('Create an instance'); click_text('Continue')
+    type_into('#inst-name', 'Test Fabric')
+    wait(lambda: d.find_element(By.CSS_SELECTOR, '#inst-mc').get_attribute('value') == '1.21.1', 10, msg='mc list')
+    click_text('Fabric'); wait_text('Latest (0.16.9)', 10)
+    click_text('Continue'); shot('05-wizard-setup')
+    click_text('Create instance')
+    wait_text('is ready to play', 60); shot('06-installed')
+    p, j = inst_by_name('Test Fabric')
+    assert j['installed'] and j['version_id'] == 'fabric-loader-0.16.9-1.21.1', j
+
+@step('play')
+def _():
+    nav('Library'); click_text('PLAY')
+    wait(lambda: 'STOP' in body(), 40, msg='running'); time.sleep(3); shot('07-running')
+    nav('Console'); time.sleep(1.5)
+    t = body()
+    assert 'Setting user: HaydenTest' in t, 'user line missing'
+    assert 'FakeLib loaded from classpath' in t, 'classpath wrong'
+    assert 'MC_ACCESS_TOKEN_SECRET' not in t, 'token leaked in logs'
+    assert 'Loading 2 mods' in t, 'fabric main class not used'
+    shot('08-console')
+    nav('Library'); click_text('STOP'); wait(lambda: 'PLAY' in body() and 'STOP' not in body(), 20, msg='stopped')
+
+@step('crash')
+def _():
+    p, j = inst_by_name('Test Fabric')
+    open(p + '/minecraft/crash.flag', 'w').write('1')
+    nav('Library'); click_text('PLAY')
+    wait_text('Minecraft crashed', 40); shot('09-crash-toast')
+    click_text('Explain'); wait_text('Minecraft ran out of memory', 20); shot('10-analyzer')
+    ram_before = json.load(open(p + '/instance.json'))['ram']
+    click_text('Raise memory to'); wait_text('Memory set to', 10)
+    assert json.load(open(p + '/instance.json'))['ram'] > ram_before
+    os.remove(p + '/minecraft/crash.flag')
+
+@step('browse_install')
+def _():
+    # Sodium came with the "Performance essentials" starter; it must have pulled in Fabric API as a dependency.
+    nav('Browse'); wait_text('Sodium', 20); time.sleep(1); shot('11-browse')
+    t = body()
+    assert t.count('Installed') >= 2, 'Sodium and Fabric API should both show Installed'
+    p, _ = inst_by_name('Test Fabric')
+    mods = sorted(os.listdir(p + '/minecraft/mods'))
+    assert 'sodium-fabric-0.6.0.jar' in mods and 'fabric-api-0.110.jar' in mods, mods
+
+@step('prelaunch')
+def _():
+    nav('Browse'); type_into('#browse-q', 'Needs Missing'); wait_text('Needs Missing Lib', 15)
+    card = d.find_element(By.XPATH, "//button[normalize-space(.)='Needs Missing Lib']/ancestor::div[contains(@class,'glass')][1]")
+    card.find_element(By.XPATH, ".//button[contains(normalize-space(.),'Install')]").click(); wait_text('installed to', 20)
+    nav('Tuner'); click_text('Run check on'); wait_text("needs 'some-missing-lib'", 15); shot('13-prelaunch')
+
+@step('manage_mods')
+def _():
+    nav('Library'); click_text('Mods'); wait_text('Needs Missing Lib', 10)
+    row = d.find_element(By.XPATH, "//div[contains(@class,'divide-y')]/div[.//*[contains(text(),'Needs Missing Lib')]]")
+    row.find_element(By.CSS_SELECTOR, "button[role=switch]").click(); time.sleep(1)
+    p, _ = inst_by_name('Test Fabric')
+    assert 'needs-missing-1.0.jar.disabled' in os.listdir(p + '/minecraft/mods'), os.listdir(p + '/minecraft/mods')
+    shot('14-manage'); d.find_element(By.CSS_SELECTOR, "button[aria-label=Close]").click()
+
+@step('modpack')
+def _():
+    nav('Browse'); click_text('Modpacks'); wait_text('Test Pack', 15)
+    click_text('Create instance'); wait_text('added to your library', 40); time.sleep(4)
+    p, j = inst_by_name('Test Pack')
+    assert p and os.path.exists(p + '/minecraft/mods/sodium-fabric-0.6.0.jar') and os.path.exists(p + '/minecraft/config/testpack.txt'), p
+    assert j['pack']['version_number'] == '2.0.0'
+    wait(lambda: json.load(open(p + '/instance.json'))['installed'], 40, msg='pack installed')
+    shot('15-modpack')
+
+@step('java8_auto')
+def _():
+    nav('Library'); click_text('New instance'); click_text('Continue')
+    type_into('#inst-name', 'Old School')
+    sel = d.find_element(By.CSS_SELECTOR, '#inst-mc'); sel.click(); sel.find_element(By.XPATH, "option[@value='1.16.5']").click()
+    click_text('Vanilla'); click_text('Continue'); click_text('Create instance')
+    wait_text('Old School is ready to play', 60)
+    assert os.path.exists(f'{DATA}/gg.aetheris.launcher/runtimes/temurin-8/release'), 'java 8 not downloaded'
+    click_text('PLAY'); wait(lambda: 'STOP' in body(), 40, msg='running 1.16.5'); time.sleep(2)
+    nav('Console'); assert 'Fake Minecraft 1.16.5' in body(); shot('16-java8')
+    nav('Library'); click_text('STOP'); time.sleep(2)
+
+@step('server')
+def _():
+    nav('Servers'); click_text('Create a server')
+    sel = d.find_element(By.CSS_SELECTOR, '#ns-from'); sel.click(); sel.find_element(By.XPATH, "option[@value='']").click()
+    type_into('#ns-name', 'Test SMP'); click_text('Create server')
+    wait(lambda: 'Start server' in body() and d.find_element(By.XPATH, "//button[contains(.,'Start server')]").is_enabled(), 60, msg='server installed')
+    click_text('Start server'); wait_text('Minecraft EULA', 10); shot('17-eula')
+    click_text('I agree, start the server')
+    wait_text('Steve_Test', 30); time.sleep(6); shot('18-server-online')
+    t = body()
+    assert 'Online' in t
+    assert '20.0' in t, 'TPS not computed from tick query'
+    assert 'Target tick rate' not in t, 'tick query output should be hidden'
+    type_into('#srv-cmd', 'say hello friends'); d.find_element(By.CSS_SELECTOR, '#srv-cmd').send_keys(Keys.ENTER)
+    wait_text('[Server] hello friends', 10)
+    click_text('Op'); time.sleep(3)
+    sd = glob.glob(f'{DATA}/gg.aetheris.launcher/servers/*')[0]
+    assert 'Steve_Test' in open(sd + '/ops.json').read()
+    # settings
+    click_text('peaceful'); click_text('Save settings'); time.sleep(1)
+    assert 'difficulty=peaceful' in open(sd + '/server.properties').read()
+    shot('19-server-ops')
+    click_text('Stop'); wait_text('Server stopped (exit code 0)', 30); shot('20-server-stopped')
+
+@step('server_from_instance')
+def _():
+    nav('Servers'); click_text('New server')
+    sel = d.find_element(By.CSS_SELECTOR, '#ns-from'); sel.click(); sel.find_element(By.XPATH, "option[contains(.,'Test Fabric')]").click()
+    click_text('Create server')
+    wait(lambda: any(os.path.exists(p + '/fabric-server-launch.jar') for p in glob.glob(f'{DATA}/gg.aetheris.launcher/servers/*')), 60, msg='fabric server')
+    p = [p for p in glob.glob(f'{DATA}/gg.aetheris.launcher/servers/*') if os.path.exists(p + '/fabric-server-launch.jar')][0]
+    assert os.path.exists(p + '/mods/fabric-api-0.110.jar')
+    assert os.path.exists(p + '/mods/sodium-fabric-0.6.0.jar.client-only'), os.listdir(p + '/mods')
+    shot('21-fabric-server')
+
+@step('restart_persist')
+def _():
+    d.refresh(); wait_text('Old School', 15); wait_text('Test Fabric', 15)
+    shot('22-after-reload')
+
+d.quit()
+print('\n=== RESULTS ===')
+for r in results: print(f'{r[1]:4}  {r[0]:22} {r[2]:6}s  {r[3]}')

@@ -2,7 +2,8 @@
 import http.server, json, os, sys, urllib.parse
 R = '/home/claude/e2e/mirror'
 SEARCH = json.load(open('/home/claude/e2e/search.json'))
-STATE = {'token_calls': 0}
+STATE = {'token_calls': 0, 'skin': None}
+import base64
 LOG = open('/home/claude/e2e/mock.log', 'a')
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=R, **k)
@@ -17,10 +18,17 @@ class H(http.server.SimpleHTTPRequestHandler):
             hits = [h for h in SEARCH[kind] if q.get('query', [''])[0].lower() in h['title'].lower()]
             return self.send_json({'hits': hits, 'total_hits': len(hits), 'offset': 0, 'limit': 30})
         if u.path == '/api.minecraftservices.com/minecraft/profile':
-            return self.send_json({'id': '0123456789abcdef0123456789abcdef', 'name': 'HaydenTest', 'skins': []})
+            return self.send_json({'id': '0123456789abcdef0123456789abcdef', 'name': 'HaydenTest', 'skins': [STATE['skin']] if STATE['skin'] else []})
+        if u.path.startswith('/api.mojang.com/users/profiles/minecraft/'):
+            n = u.path.rsplit('/', 1)[1]
+            if n.lower() != 'jeb_': return self.send_json({'errorMessage': 'not found'}, 404)
+            return self.send_json({'id': '853c80ef3c3749fdaa49938b674adae6', 'name': 'jeb_'})
+        if u.path.startswith('/sessionserver.mojang.com/session/minecraft/profile/'):
+            tex = {'textures': {'SKIN': {'url': 'http://textures.minecraft.net/texture/abc', 'metadata': {'model': 'slim'}}}}
+            return self.send_json({'id': '853c80ef3c3749fdaa49938b674adae6', 'name': 'jeb_', 'properties': [{'name': 'textures', 'value': base64.b64encode(json.dumps(tex).encode()).decode()}]})
         return super().do_GET()
     def do_POST(self):
-        n = int(self.headers.get('Content-Length') or 0); body = self.rfile.read(n).decode()
+        n = int(self.headers.get('Content-Length') or 0); raw = self.rfile.read(n); body = raw.decode('latin-1')
         LOG.write(f'POST {self.path} {body[:200]}\n'); LOG.flush()
         p = self.path
         if p.endswith('/oauth2/v2.0/devicecode'):
@@ -34,5 +42,12 @@ class H(http.server.SimpleHTTPRequestHandler):
         if p.endswith('/xsts/authorize'): return self.send_json({'Token': 'xsts-token', 'DisplayClaims': {'xui': [{'uhs': 'uhs123', 'xid': '2535000'}]}})
         if p.endswith('/authentication/login_with_xbox'): return self.send_json({'access_token': 'MC_ACCESS_TOKEN_SECRET_0123456789abcdef', 'expires_in': 86400})
         if p.endswith('/v2/version_files'): return self.send_json({})
+        if p.endswith('/minecraft/profile/skins'):
+            ok = self.headers.get('Authorization') == 'Bearer MC_ACCESS_TOKEN_SECRET_0123456789abcdef' and 'name="variant"' in body and '\x89PNG' in body
+            if not ok: return self.send_json({'error': 'bad upload'}, 400)
+            variant = 'SLIM' if 'slim' in body.split('name="variant"')[1][:40] else 'CLASSIC'
+            STATE['skin'] = {'id': 's1', 'state': 'ACTIVE', 'url': 'http://textures.minecraft.net/texture/applied', 'variant': variant}
+            LOG.write(f'SKIN UPLOAD variant={variant} bytes={len(raw)}\n'); LOG.flush()
+            return self.send_json({'id': '0123456789abcdef0123456789abcdef', 'name': 'HaydenTest', 'skins': [STATE['skin']]})
         self.send_json({'error': 'not mocked'}, 404)
 http.server.ThreadingHTTPServer(('127.0.0.1', 8765), H).serve_forever()

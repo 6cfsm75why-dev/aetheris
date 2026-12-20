@@ -1,6 +1,6 @@
 [package]
 name = "aetheris-app"
-version = "0.2.0"
+version = "0.3.0"
 description = "Aetheris, a modding-focused Minecraft launcher"
 authors = ["Hayden"]
 edition = "2024"
@@ -20,7 +20,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 tokio = { version = "1", features = ["full"] }
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "gzip"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "gzip", "multipart"] }
+base64 = "0.22"
 futures-util = "0.3"
 sha1 = "0.10"
 sha2 = "0.10"

@@ -81,7 +81,7 @@ def _():
 
 @step('settings')
 def _():
-    nav('Settings'); type_into('#set-cid', 'test-client-id-1234'); click_text('Save settings'); wait_text('Settings saved'); shot('02-settings')
+    nav('Settings'); wait_text('Built in'); click_css('details > summary'); type_into('#set-cid', 'test-client-id-1234'); click_text('Save settings'); wait_text('Settings saved'); shot('02-settings')
 
 @step('signin')
 def _():
@@ -212,6 +212,35 @@ def _():
     assert os.path.exists(p + '/mods/fabric-api-0.110.jar')
     assert os.path.exists(p + '/mods/sodium-fabric-0.6.0.jar.client-only'), os.listdir(p + '/mods')
     shot('21-fabric-server')
+
+@step('skins')
+def _():
+    nav('Skins'); wait_text('Wardrobe'); wait_text('Aetheris Explorer')
+    time.sleep(3); shot('23-skins')
+    assert 'preview couldn' not in body(), '3D preview failed to start'
+    # copy a player's skin by name
+    click_text('From player'); type_into('#skin-player', 'jeb_'); d.find_element(By.CSS_SELECTOR, '#skin-player').send_keys(Keys.ENTER)
+    wait_text("Saved jeb_'s skin to your wardrobe", 20)
+    idx = json.load(open(f'{DATA}/gg.aetheris.launcher/skins/skins.json'))
+    assert len(idx) == 1 and idx[0]['variant'] == 'slim' and idx[0]['source'] == 'player:jeb_', idx
+    assert os.path.getsize(f"{DATA}/gg.aetheris.launcher/skins/{idx[0]['id']}.png") > 100
+    # poses
+    for pose in ['Dance', 'Sit', 'Victory']:
+        d.find_element(By.XPATH, f"//button[@role='radio' and normalize-space(.)={json.dumps(pose)}]").click(); time.sleep(0.8)
+    assert d.find_element(By.XPATH, "//button[@role='radio' and normalize-space(.)='Victory']").get_attribute('aria-checked') == 'true'
+    shot('24-skins-pose')
+    # rename
+    d.find_element(By.XPATH, "//section//button[@title='Rename']").click()
+    inp = d.find_element(By.CSS_SELECTOR, "input[aria-label='Skin name']"); inp.send_keys(Keys.CONTROL, 'a'); inp.send_keys('Jeb style', Keys.ENTER)
+    wait(lambda: json.load(open(f'{DATA}/gg.aetheris.launcher/skins/skins.json'))[0]['name'] == 'Jeb style', 10, msg='rename saved')
+    # wear it
+    click_text('Wear this skin')
+    wait_text('Skin changed for HaydenTest', 20)
+    assert 'SKIN UPLOAD variant=SLIM' in open('/home/claude/e2e/mock.log').read()
+    acc = json.load(open(f'{DATA}/gg.aetheris.launcher/accounts.json'))
+    a = [x for x in acc if x['kind'] == 'msa'][0]
+    assert a['skin_url'].endswith('/applied') and a['skin_variant'] == 'slim', a
+    wait_text('On profile', 20); shot('25-skins-worn')
 
 @step('restart_persist')
 def _():

@@ -1,7 +1,7 @@
 {
   "name": "aetheris-app",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,7 +17,8 @@
     "@tauri-apps/plugin-opener": "^2",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "skinview3d": "3.4.2"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",

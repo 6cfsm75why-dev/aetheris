@@ -113,3 +113,18 @@ put('api.modrinth.com/v2/project/PACK0001/version', [{'id': 'p2', 'version_numbe
 packhit = dict(hits[0], project_id='PACK0001', slug='test-pack', title='Test Pack', project_type='modpack', description='Fixture modpack')
 json.dump({'mod': hits, 'modpack': [packhit]}, open('/home/claude/e2e/search.json', 'w'))
 print('fixtures ok')
+
+# Skins: two 64x64 slim-arm test skins served as textures.minecraft.net/texture/{abc,applied}
+from PIL import Image
+import random as _r
+_r.seed(3)
+for _name, _base in [('abc', (40, 120, 200)), ('applied', (200, 80, 60))]:
+    _im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); _px = _im.load()
+    for _y in range(64):
+        for _x in range(64):
+            _px[_x, _y] = tuple(min(255, max(0, c + _r.randint(-20, 20))) for c in _base) + (255,)
+    for _y in range(20, 32):
+        for _x in (54, 55): _px[_x, _y] = (0, 0, 0, 0)
+    os.makedirs(f'{R}/textures.minecraft.net/texture', exist_ok=True)
+    _im.save(f'{R}/textures.minecraft.net/texture/{_name}', format='PNG')
+print('skin textures written')

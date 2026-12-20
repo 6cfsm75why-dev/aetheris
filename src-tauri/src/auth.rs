@@ -22,6 +22,9 @@ pub struct Account {
     /// "msa" or "offline"
     pub kind: String,
     pub skin_url: Option<String>,
+    /// "classic" or "slim", from the Minecraft profile.
+    #[serde(default)]
+    pub skin_variant: Option<String>,
     pub active: bool,
 }
 
@@ -42,7 +45,7 @@ pub fn accounts() -> Vec<Account> {
     read_json(&accounts_path()).unwrap_or_default()
 }
 
-fn save_accounts(a: &[Account]) -> anyhow::Result<()> { write_json(&accounts_path(), &a) }
+pub fn save_accounts(a: &[Account]) -> anyhow::Result<()> { write_json(&accounts_path(), &a) }
 
 #[tauri::command]
 pub fn accounts_list() -> Vec<Account> { accounts() }
@@ -79,7 +82,7 @@ pub fn account_add_offline(name: String) -> CmdResult<Vec<Account>> {
     let uuid = offline_uuid(&name);
     a.retain(|x| x.uuid != uuid);
     for x in a.iter_mut() { x.active = false; }
-    a.push(Account { uuid, name, kind: "offline".into(), skin_url: None, active: true });
+    a.push(Account { uuid, name, kind: "offline".into(), skin_url: None, skin_variant: None, active: true });
     save_accounts(&a).es()?;
     Ok(a)
 }
@@ -223,13 +226,15 @@ async fn minecraft_chain(ms_access: &str) -> Result<(Account, String, String, u6
         return Err("This Microsoft account doesn't own Minecraft: Java Edition.".into());
     }
     let p: Value = res.json().await.es()?;
-    let skin = p["skins"].as_array().and_then(|s| s.iter().find(|x| x["state"] == "ACTIVE").or(s.first()))
-        .and_then(|s| s["url"].as_str()).map(String::from);
+    let skin_obj = p["skins"].as_array().and_then(|s| s.iter().find(|x| x["state"] == "ACTIVE").or(s.first()));
+    let skin = skin_obj.and_then(|s| s["url"].as_str()).map(String::from);
+    let skin_variant = skin_obj.and_then(|s| s["variant"].as_str()).map(|v| v.to_lowercase());
     let acc = Account {
         uuid: p["id"].as_str().ok_or("No Minecraft profile found")?.to_string(),
         name: p["name"].as_str().unwrap_or("Player").to_string(),
         kind: "msa".into(),
         skin_url: skin,
+        skin_variant,
         active: true,
     };
     Ok((acc, token, xuid, exp))
@@ -257,7 +262,7 @@ pub async fn session(acc: &Account) -> Result<Session, String> {
     TOKENS.lock().unwrap().get_or_insert_with(HashMap::new).insert(acc.uuid.clone(), (token.clone(), xuid.clone(), exp));
     // keep the account's name/skin up to date
     let mut all = accounts();
-    for x in all.iter_mut() { if x.uuid == fresh.uuid { x.name = fresh.name.clone(); x.skin_url = fresh.skin_url.clone(); } }
+    for x in all.iter_mut() { if x.uuid == fresh.uuid { x.name = fresh.name.clone(); x.skin_url = fresh.skin_url.clone(); x.skin_variant = fresh.skin_variant.clone(); } }
     let _ = save_accounts(&all);
     Ok(Session { name: fresh.name, uuid: fresh.uuid, token, xuid, user_type: "msa".into() })
 }

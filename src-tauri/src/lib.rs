@@ -9,6 +9,7 @@ mod java;
 mod launch;
 mod server;
 mod settings;
+mod skins;
 mod tasks;
 mod tunnel;
 mod util;
@@ -80,6 +81,8 @@ pub fn run() {
             server::servers_list, server::server_get, server::server_logs, server::server_create, server::server_install,
             server::server_accept_eula, server::server_delete, server::server_properties, server::server_set_properties,
             server::server_command, server::server_start, server::server_stop, server::server_whitelist,
+            skins::skins_list, skins::skin_import_file, skins::skin_import_data, skins::skin_import_player,
+            skins::skin_account_current, skins::skin_update, skins::skin_delete, skins::skin_apply,
             tunnel::playit_status, tunnel::playit_link, tunnel::playit_unlink, tunnel::tunnel_enable, tunnel::tunnel_disable,
         ])
         .build(tauri::generate_context!())

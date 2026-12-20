@@ -212,7 +212,7 @@ async fn minecraft_chain(ms_access: &str) -> Result<(Account, String, String, u6
     let res = http().post(url("https://api.minecraftservices.com/authentication/login_with_xbox"))
         .json(&json!({"identityToken": format!("XBL3.0 x={uhs};{xsts_token}")})).send().await.es()?;
     if res.status().as_u16() == 403 {
-        return Err("Minecraft rejected this app (HTTP 403). Your Azure app is waiting for Mojang's approval — see the 'Microsoft Login' note.".into());
+        return Err("Minecraft sign-in isn't switched on for this launcher yet (HTTP 403). Mojang still has to approve its app ID. If you set a custom Azure app in Settings, that app needs approval instead.".into());
     }
     let mc: Value = res.json().await.es()?;
     let token = mc["access_token"].as_str().ok_or("Minecraft sign-in failed")?.to_string();

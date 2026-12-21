@@ -1,0 +1,9 @@
+Compiled from "GuiBannerResultRenderer.java"
+public class net.minecraft.client.gui.render.pip.GuiBannerResultRenderer extends net.minecraft.client.gui.render.pip.PictureInPictureRenderer<net.minecraft.client.renderer.state.gui.pip.GuiBannerResultRenderState> {
+  private final net.minecraft.client.resources.model.sprite.SpriteGetter sprites;
+  public net.minecraft.client.gui.render.pip.GuiBannerResultRenderer(net.minecraft.client.renderer.MultiBufferSource$BufferSource, net.minecraft.client.resources.model.sprite.SpriteGetter);
+  public java.lang.Class<net.minecraft.client.renderer.state.gui.pip.GuiBannerResultRenderState> getRenderStateClass();
+  protected void renderToTexture(net.minecraft.client.renderer.state.gui.pip.GuiBannerResultRenderState, com.mojang.blaze3d.vertex.PoseStack);
+  protected java.lang.String getTextureLabel();
+  protected void renderToTexture(net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState, com.mojang.blaze3d.vertex.PoseStack);
+}

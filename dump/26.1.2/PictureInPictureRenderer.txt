@@ -1,0 +1,22 @@
+Compiled from "PictureInPictureRenderer.java"
+public abstract class net.minecraft.client.gui.render.pip.PictureInPictureRenderer<T extends net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState> implements java.lang.AutoCloseable {
+  protected final net.minecraft.client.renderer.MultiBufferSource$BufferSource bufferSource;
+  private com.mojang.blaze3d.textures.GpuTexture texture;
+  private com.mojang.blaze3d.textures.GpuTextureView textureView;
+  private com.mojang.blaze3d.textures.GpuTexture depthTexture;
+  private com.mojang.blaze3d.textures.GpuTextureView depthTextureView;
+  private final net.minecraft.client.renderer.Projection projection;
+  private final net.minecraft.client.renderer.ProjectionMatrixBuffer projectionMatrixBuffer;
+  protected net.minecraft.client.gui.render.pip.PictureInPictureRenderer(net.minecraft.client.renderer.MultiBufferSource$BufferSource);
+  public void prepare(T, net.minecraft.client.renderer.state.gui.GuiRenderState, int);
+  protected void blitTexture(T, net.minecraft.client.renderer.state.gui.GuiRenderState);
+  private void prepareTexturesAndProjection(boolean, int, int);
+  protected boolean textureIsReadyToBlit(T);
+  protected float getTranslateY(int, int);
+  public void close();
+  public abstract java.lang.Class<T> getRenderStateClass();
+  protected abstract void renderToTexture(T, com.mojang.blaze3d.vertex.PoseStack);
+  protected abstract java.lang.String getTextureLabel();
+  private java.lang.String lambda$prepareTexturesAndProjection$1();
+  private java.lang.String lambda$prepareTexturesAndProjection$0();
+}

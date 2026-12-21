@@ -1,0 +1,8 @@
+Compiled from "GuiSkinRenderer.java"
+public class net.minecraft.client.gui.render.pip.GuiSkinRenderer extends net.minecraft.client.gui.render.pip.PictureInPictureRenderer<net.minecraft.client.renderer.state.gui.pip.GuiSkinRenderState> {
+  public net.minecraft.client.gui.render.pip.GuiSkinRenderer(net.minecraft.client.renderer.MultiBufferSource$BufferSource);
+  public java.lang.Class<net.minecraft.client.renderer.state.gui.pip.GuiSkinRenderState> getRenderStateClass();
+  protected void renderToTexture(net.minecraft.client.renderer.state.gui.pip.GuiSkinRenderState, com.mojang.blaze3d.vertex.PoseStack);
+  protected java.lang.String getTextureLabel();
+  protected void renderToTexture(net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState, com.mojang.blaze3d.vertex.PoseStack);
+}

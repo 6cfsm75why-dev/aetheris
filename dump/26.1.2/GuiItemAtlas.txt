@@ -1,0 +1,27 @@
+Compiled from "GuiItemAtlas.java"
+public class net.minecraft.client.gui.render.GuiItemAtlas implements java.lang.AutoCloseable {
+  private static final int MINIMUM_TEXTURE_SIZE;
+  private static final int MAXIMUM_TEXTURE_SIZE;
+  private final net.minecraft.client.renderer.SubmitNodeCollector submitNodeCollector;
+  private final net.minecraft.client.renderer.feature.FeatureRenderDispatcher featureRenderDispatcher;
+  private final net.minecraft.client.renderer.MultiBufferSource$BufferSource bufferSource;
+  private final int textureSize;
+  private final int slotTextureSize;
+  private final com.mojang.blaze3d.textures.GpuTexture texture;
+  private final com.mojang.blaze3d.textures.GpuTextureView textureView;
+  private final com.mojang.blaze3d.textures.GpuTexture depthTexture;
+  private final com.mojang.blaze3d.textures.GpuTextureView depthTextureView;
+  private final net.minecraft.client.gui.render.DynamicAtlasAllocator<java.lang.Object> allocator;
+  private final com.mojang.blaze3d.vertex.PoseStack poseStack;
+  private final net.minecraft.client.renderer.Projection projection;
+  private final net.minecraft.client.renderer.ProjectionMatrixBuffer projectionMatrixBuffer;
+  public net.minecraft.client.gui.render.GuiItemAtlas(net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.feature.FeatureRenderDispatcher, net.minecraft.client.renderer.MultiBufferSource$BufferSource, int, int);
+  public static int computeTextureSizeFor(int, int);
+  public void endFrame();
+  public boolean tryPrepareFor(java.util.Set<java.lang.Object>);
+  public net.minecraft.client.gui.render.GuiItemAtlas$SlotView getOrUpdate(net.minecraft.client.renderer.item.TrackingItemStackRenderState);
+  private void drawToSlot(int, int, boolean, net.minecraft.client.renderer.item.ItemStackRenderState);
+  public int textureSize();
+  public void close();
+  static {};
+}

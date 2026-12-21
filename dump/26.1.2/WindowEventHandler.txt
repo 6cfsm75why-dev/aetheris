@@ -1,0 +1,5 @@
+Compiled from "WindowEventHandler.java"
+public interface com.mojang.blaze3d.platform.WindowEventHandler {
+  public abstract void resizeGui();
+  public abstract void cursorEntered();
+}

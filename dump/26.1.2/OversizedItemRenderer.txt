@@ -1,0 +1,18 @@
+Compiled from "OversizedItemRenderer.java"
+public class net.minecraft.client.gui.render.pip.OversizedItemRenderer extends net.minecraft.client.gui.render.pip.PictureInPictureRenderer<net.minecraft.client.renderer.state.gui.pip.OversizedItemRenderState> {
+  private boolean usedOnThisFrame;
+  private java.lang.Object modelOnTextureIdentity;
+  public net.minecraft.client.gui.render.pip.OversizedItemRenderer(net.minecraft.client.renderer.MultiBufferSource$BufferSource);
+  public boolean usedOnThisFrame();
+  public void resetUsedOnThisFrame();
+  public void invalidateTexture();
+  public java.lang.Class<net.minecraft.client.renderer.state.gui.pip.OversizedItemRenderState> getRenderStateClass();
+  protected void renderToTexture(net.minecraft.client.renderer.state.gui.pip.OversizedItemRenderState, com.mojang.blaze3d.vertex.PoseStack);
+  public void blitTexture(net.minecraft.client.renderer.state.gui.pip.OversizedItemRenderState, net.minecraft.client.renderer.state.gui.GuiRenderState);
+  public boolean textureIsReadyToBlit(net.minecraft.client.renderer.state.gui.pip.OversizedItemRenderState);
+  protected float getTranslateY(int, int);
+  protected java.lang.String getTextureLabel();
+  protected void renderToTexture(net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState, com.mojang.blaze3d.vertex.PoseStack);
+  public boolean textureIsReadyToBlit(net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState);
+  public void blitTexture(net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState, net.minecraft.client.renderer.state.gui.GuiRenderState);
+}

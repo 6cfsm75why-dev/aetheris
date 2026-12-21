@@ -1,0 +1,20 @@
+Compiled from "Screenshot.java"
+public class net.minecraft.client.Screenshot {
+  private static final org.slf4j.Logger LOGGER;
+  public static final java.lang.String SCREENSHOT_DIR;
+  public net.minecraft.client.Screenshot();
+  public static void grab(java.io.File, com.mojang.blaze3d.pipeline.RenderTarget, java.util.function.Consumer<net.minecraft.network.chat.Component>);
+  public static void grab(net.minecraft.client.Minecraft, boolean);
+  public static void grab(java.io.File, java.lang.String, com.mojang.blaze3d.pipeline.RenderTarget, int, java.util.function.Consumer<net.minecraft.network.chat.Component>);
+  public static void takeScreenshot(com.mojang.blaze3d.pipeline.RenderTarget, java.util.function.Consumer<com.mojang.blaze3d.platform.NativeImage>);
+  public static void takeScreenshot(com.mojang.blaze3d.pipeline.RenderTarget, int, java.util.function.Consumer<com.mojang.blaze3d.platform.NativeImage>);
+  private static java.io.File getFile(java.io.File);
+  private static void lambda$takeScreenshot$1(com.mojang.renderpearl.api.buffers.GpuBuffer, int, int, int, com.mojang.renderpearl.api.textures.GpuTexture, java.util.function.Consumer);
+  private static java.lang.String lambda$takeScreenshot$0();
+  private static void lambda$grab$2(java.io.File, java.lang.String, java.util.function.Consumer, com.mojang.blaze3d.platform.NativeImage);
+  private static void lambda$grab$3(com.mojang.blaze3d.platform.NativeImage, java.io.File, java.util.function.Consumer);
+  private static net.minecraft.network.chat.Style lambda$grab$4(java.io.File, net.minecraft.network.chat.Style);
+  private static void lambda$grab$0(net.minecraft.client.Minecraft, net.minecraft.network.chat.Component);
+  private static void lambda$grab$1(net.minecraft.client.Minecraft, net.minecraft.network.chat.Component);
+  static {};
+}

@@ -142,9 +142,9 @@ public final class Selfie {
      */
     static void aimArm(double ex, double ey, double ez, float yaw, float pitch, double cx, double cy, double cz, double rx, double rz) {
         // shoulder: 5 px to the right of the eyes and 4 px down
-        double sx = ex + rx * 0.31, sy = ey - 0.25, sz = ez + rz * 0.31;
+        double sx = ex + rx * 0.29, sy = ey - 0.33, sz = ez + rz * 0.29;
         // aim point: well below the camera and out to the side, scaled so it stays off-frame when zoomed out
-        double below = 0.75 + dist * 0.25, side = 0.30 + dist * 0.12;
+        double below = 1.55 + dist * 0.45, side = 0.55 + dist * 0.2;
         double ax = cx + rx * side, ay = cy - below, az = cz + rz * side;
         double vx = ax - sx, vy = ay - sy, vz = az - sz;
         // express the arm direction in the head's frame (forward, right, up)

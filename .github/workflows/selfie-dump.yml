@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17\n21\n25" }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "9.4.0" }
+        with: { gradle-version: "9.9.4" }
       - name: compile
         working-directory: selfie
         run: gradle compileJava -Pmc=${{ matrix.mc }} > ../compile.log 2>&1 || (grep -B2 -A25 'What went wrong' ../compile.log; exit 0)

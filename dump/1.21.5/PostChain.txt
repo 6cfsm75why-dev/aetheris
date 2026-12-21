@@ -1,0 +1,15 @@
+Compiled from "PostChain.java"
+public class net.minecraft.client.renderer.PostChain {
+  public static final net.minecraft.resources.ResourceLocation MAIN_TARGET_ID;
+  private final java.util.List<net.minecraft.client.renderer.PostPass> passes;
+  private final java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.PostChainConfig$InternalTarget> internalTargets;
+  private final java.util.Set<net.minecraft.resources.ResourceLocation> externalTargets;
+  private net.minecraft.client.renderer.PostChain(java.util.List<net.minecraft.client.renderer.PostPass>, java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.PostChainConfig$InternalTarget>, java.util.Set<net.minecraft.resources.ResourceLocation>);
+  public static net.minecraft.client.renderer.PostChain load(net.minecraft.client.renderer.PostChainConfig, net.minecraft.client.renderer.texture.TextureManager, java.util.Set<net.minecraft.resources.ResourceLocation>, net.minecraft.resources.ResourceLocation) throws net.minecraft.client.renderer.ShaderManager$CompilationException;
+  private static net.minecraft.client.renderer.PostPass createPass(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.client.renderer.PostChainConfig$Pass, net.minecraft.resources.ResourceLocation) throws net.minecraft.client.renderer.ShaderManager$CompilationException;
+  public void addToFrame(com.mojang.blaze3d.framegraph.FrameGraphBuilder, int, int, net.minecraft.client.renderer.PostChain$TargetBundle, java.util.function.Consumer<com.mojang.blaze3d.systems.RenderPass>);
+  public void process(com.mojang.blaze3d.pipeline.RenderTarget, com.mojang.blaze3d.resource.GraphicsResourceAllocator, java.util.function.Consumer<com.mojang.blaze3d.systems.RenderPass>);
+  private static java.lang.String method_62239(java.lang.String);
+  private static boolean method_62238(net.minecraft.client.renderer.PostChainConfig, net.minecraft.resources.ResourceLocation);
+  static {};
+}

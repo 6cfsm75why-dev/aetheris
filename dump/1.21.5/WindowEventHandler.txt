@@ -1,0 +1,6 @@
+Compiled from "WindowEventHandler.java"
+public interface com.mojang.blaze3d.platform.WindowEventHandler {
+  public abstract void setWindowActive(boolean);
+  public abstract void resizeDisplay();
+  public abstract void cursorEntered();
+}

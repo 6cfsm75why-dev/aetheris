@@ -7,7 +7,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          echo "java: $(java -version 2>&1 | head -1)" > probe.txt
-          curl -s -o /dev/null -w "fabric %{http_code}\n" https://maven.fabricmc.net/ >> probe.txt
+          mkdir out
+          curl -s https://meta.fabricmc.net/v2/versions/game | jq -r '.[] | select(.stable) | .version' | head -40 > out/game.txt
+          curl -s https://meta.fabricmc.net/v2/versions/loader | jq -r '.[0:3][] | .version' > out/loader.txt
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<version>[^<]*</version>' | tail -15 > out/loom.txt
+          curl -s https://maven.fabricmc.net/fabric-loom/fabric-loom.gradle.plugin/maven-metadata.xml | grep -o '<latest>[^<]*' > out/loomplugin.txt || true
+          curl -s https://services.gradle.org/versions/current | jq -r .version > out/gradle.txt
+          curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.versions[] | select(.type=="release") | "\(.id) \(.releaseTime)"' | head -40 > out/releases.txt
           git config user.name ci; git config user.email ci@users.noreply.github.com
-          git checkout -b ci-probe-out; git add probe.txt; git commit -m probe; git push -f origin ci-probe-out
+          git checkout -b ci-probe-out; git add out; git commit -m probe; git push -f origin ci-probe-out

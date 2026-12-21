@@ -6,7 +6,7 @@
 Built with **Tauri 2** (Rust backend) and **React, Vite, Tailwind** (UI).
 
 ## Install
-Download `Aetheris-Setup-0.4.0.exe` from the [latest release](https://github.com/6cfsm75why-dev/aetheris/releases/latest). It installs for your Windows user only (no admin), adds Start menu and desktop shortcuts, and keeps your worlds if you uninstall. Windows SmartScreen will say "unknown publisher" because the app isn't code-signed yet: click **More info → Run anyway**.
+Download `Aetheris-Setup-0.5.0.exe` from the [latest release](https://github.com/6cfsm75why-dev/aetheris/releases/latest). It installs for your Windows user only (no admin), adds Start menu and desktop shortcuts, and keeps your worlds if you uninstall. Windows SmartScreen will say "unknown publisher" because the app isn't code-signed yet: click **More info → Run anyway**.
 
 ## Microsoft sign-in
 Aetheris uses its own Azure app (client ID `893c33d7-830b-4e43-ba15-67903bb704b9`), so there's nothing to set up. Sign-in starts working once Mojang approves that app ID; until then Microsoft accounts get a "403" error. Developers can point it at their own Azure app under **Settings → Microsoft sign-in → Advanced**.
@@ -26,6 +26,7 @@ Aetheris uses its own Azure app (client ID `893c33d7-830b-4e43-ba15-67903bb704b9
 | Server hosting | Vanilla, Fabric, NeoForge, Forge servers: EULA prompt, console, players, op/kick, TPS, CPU/RAM, server.properties, whitelist |
 | Skins | 3D wardrobe preview with 12 poses; import a PNG or copy a player's skin by name; wear it on your account |
 | Capes | Your capes from Minecraft, OptiFine, MinecraftCapes and LabyMod; switch your official cape; design your own (cape and elytra) |
+| Render studio | Pose your player (12 poses or by hand), pick shot, background and lighting, render a PNG up to 4K for profile pictures and banners |
 | Friends can join | playit.gg (official agent, downloaded on first use) or UPnP |
 
 ## Build it yourself
@@ -40,10 +41,11 @@ npm run tauri build    # installers in src-tauri/target/release/bundle/
 | Path | What |
 |---|---|
 | `src/App.jsx` | App shell: state, events from Rust, sidebar, top bar, sign-in |
-| `src/views/*.jsx` | Library, Servers, Browse, Skins, Capes, Console, Tuner, Settings |
+| `src/views/*.jsx` | Library, Servers, Browse, Skins, Capes, Render, Console, Tuner, Settings |
+| `src/render/` | Render studio: three.js scene, poses, high-quality stills |
 | `src/skins/` | 3D wardrobe scene (three.js + skinview3d), poses, starter skin, cape designer helpers |
 | `src/ui.jsx`, `src/icons.js`, `src/api.js` | Shared components, icon list, helpers |
-| `src-tauri/src/*.rs` | Backend modules: `auth`, `skins`, `capes`, `versions`, `java`, `launch`, `crash`, `instances`, `content`, `server`, `tunnel`, `tasks`, `settings`, `util` |
+| `src-tauri/src/*.rs` | Backend modules: `auth`, `skins`, `capes`, `media`, `versions`, `java`, `launch`, `crash`, `instances`, `content`, `server`, `tunnel`, `tasks`, `settings`, `util` |
 | `installer/aetheris.nsi` | The NSIS script used to build the setup .exe |
 | `tests/e2e/` | End-to-end tests with fake Mojang/Modrinth/Microsoft servers |
 | `docs/` | The website (GitHub Pages) |

@@ -1,5 +1,6 @@
 // Every icon the app uses, imported by name so unused icons aren't bundled.
 export {
+  Aperture,
   Armchair,
   ArrowDownToLine,
   ArrowRight,
@@ -10,6 +11,7 @@ export {
   BrainCircuit,
   Brush,
   CalendarClock,
+  Camera,
   Check,
   ChevronDown,
   ChevronRight,

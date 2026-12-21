@@ -11,6 +11,7 @@ mod server;
 mod settings;
 mod skins;
 mod capes;
+mod media;
 mod tasks;
 mod tunnel;
 mod util;
@@ -86,6 +87,7 @@ pub fn run() {
             skins::skin_account_current, skins::skin_update, skins::skin_delete, skins::skin_apply,
             capes::capes_list, capes::cape_save, capes::cape_import_file, capes::cape_rename, capes::cape_delete,
             capes::cape_export, capes::capes_lookup, capes::capes_owned, capes::cape_equip,
+            media::image_save,
             tunnel::playit_status, tunnel::playit_link, tunnel::playit_unlink, tunnel::tunnel_enable, tunnel::tunnel_disable,
         ])
         .build(tauri::generate_context!())

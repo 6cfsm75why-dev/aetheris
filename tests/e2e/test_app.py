@@ -270,6 +270,31 @@ def _():
     inp = d.find_element(By.CSS_SELECTOR, "input[aria-label='Player name']"); inp.send_keys('jeb_', Keys.ENTER)
     wait_text('jeb_ has no capes from these services', 20)
 
+@step('render')
+def _():
+    nav('Render'); wait_text('Render studio'); wait_text('Profile picture')
+    time.sleep(3); shot('29-render')
+    click_text('Victory'); click_text('Full body'); click_text('Neon')
+    # shape the pose by hand: turn the head with its slider
+    click_text('Pose it yourself'); wait_text('Right arm')
+    d.execute_script("""const s=[...document.querySelectorAll('input[type=range]')][0];
+      const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(s,'40'); s.dispatchEvent(new Event('input',{bubbles:true}));""")
+    wait_text('Custom')
+    d.find_element(By.XPATH, "//button[normalize-space(.)='512']").click()
+    d.find_element(By.XPATH, "//button[normalize-space(.)='Render picture' and not(@disabled)]").click()
+    wait_text('Your render', 60)
+    w = d.execute_script("return document.querySelector('img[alt=\"Rendered player\"]').naturalWidth")
+    h = d.execute_script("return document.querySelector('img[alt=\"Rendered player\"]').naturalHeight")
+    assert (w, h) == (410, 512), (w, h)
+    shot('30-render-result')
+    # the backend writes the PNG where the user picks (the dialog itself can't be driven here)
+    out = d.execute_async_script("""const done=arguments[0]; const src=document.querySelector('img[alt="Rendered player"]').src;
+      window.__TAURI_INTERNALS__.invoke('image_save',{dataUrlIn:src,path:'/tmp/aetheris-e2e/render-test'}).then(done,e=>done('ERR '+e));""")
+    assert out.endswith('render-test.png'), out
+    png = open('/tmp/aetheris-e2e/render-test.png', 'rb').read()
+    assert png[:8] == b'\x89PNG\r\n\x1a\n' and int.from_bytes(png[16:20], 'big') == 410
+    click_css("button[aria-label='Close']")
+
 @step('restart_persist')
 def _():
     d.refresh(); wait_text('Old School', 15); wait_text('Test Fabric', 15)

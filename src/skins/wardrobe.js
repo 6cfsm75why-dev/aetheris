@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { SkinViewer } from 'skinview3d';
 import { POSES, resetPlayer } from './poses';
 
-const C = {
+export const C = {
   ink950: 0x0b0d11, ink900: 0x12151c, ink850: 0x161a22, ink800: 0x1b2029, ink700: 0x252b36,
   emerald: 0x10b981, cyan: 0x06b6d4, slate: 0x334155,
 };
@@ -26,7 +26,7 @@ const FLOOR = -18.5;   // floor height (the player's feet stand on the pedestal 
 const BACK = -34;       // back wall
 const TOP = 40;         // top of the wardrobe
 
-function buildRoom() {
+export function buildRoom() {
   const room = new THREE.Group();
   const r = rnd(7);
   const wood = mat(C.ink850, { roughness: 0.7 });

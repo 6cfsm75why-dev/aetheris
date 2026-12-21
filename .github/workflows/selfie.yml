@@ -1,0 +1,68 @@
+name: selfie
+on:
+  push:
+    branches: [selfie]
+    paths: ['selfie/**', '.github/workflows/selfie.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      max-parallel: 25
+      matrix:
+        mc: ["1.20.1","1.20.2","1.20.3","1.20.4","1.20.5","1.20.6","1.21","1.21.1","1.21.2","1.21.3","1.21.4","1.21.5","1.21.6","1.21.7","1.21.8","1.21.9","1.21.10","1.21.11","26.1","26.1.1","26.1.2","26.2","26.3","26.4","26.4.1"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { MC: "${{ matrix.mc }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17\n21\n25" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.9.4" }
+      - name: Build jar
+        working-directory: selfie
+        run: |
+          mkdir -p ../out/$MC
+          gradle build -Pmc=$MC > ../out/$MC/build.log 2>&1 && echo ok > ../out/$MC/build-ok || { grep -E "error:|What went wrong" -A6 ../out/$MC/build.log | head -80; exit 1; }
+          cp build/libs/aetheris-selfie-*+$MC.jar ../out/$MC/ 2>/dev/null || cp $(ls build/libs/*.jar | grep -v sources | head -1) ../out/$MC/
+          ls -la ../out/$MC
+      - name: Make a flat test world with this version's server
+        working-directory: selfie
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'level-name=world\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nonline-mode=false\nspawn-monsters=false\nspawn-animals=false\ngamemode=creative\n' > run/server.properties
+          (gradle runServer -Pmc=$MC --args="nogui" > ../out/$MC/server.log 2>&1 &)
+          for i in $(seq 1 120); do grep -q 'Done (' ../out/$MC/server.log 2>/dev/null && break; sleep 3; done
+          grep 'Done (' ../out/$MC/server.log || { tail -40 ../out/$MC/server.log; }
+          pkill -TERM -f devlaunchinjector || true
+          for i in $(seq 1 40); do pgrep -f devlaunchinjector >/dev/null || break; sleep 1; done
+          mkdir -p run/saves && cp -r run/world run/saves/test && ls run/saves/test | head
+      - name: Play it and run the selfie self-test
+        working-directory: selfie
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri imagemagick > /dev/null
+          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\njoinedFirstServer:true\nnarrator:0\nsoundCategory_master:0.0\nrenderDistance:6\nsimulationDistance:5\n' > run/options.txt
+          Xvfb :99 -screen 0 1280x720x24 & export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5
+          (while true; do sleep 20; import -window root ../out/$MC/screen-now.png 2>/dev/null; done) &
+          timeout 900 gradle runClient -Pmc=$MC -PselfieTest > ../out/$MC/client.log 2>&1 || echo "client exit $?"
+          cp -r run/selfie-test/. ../out/$MC/ 2>/dev/null || true
+          cp run/logs/latest.log ../out/$MC/latest.log 2>/dev/null || true
+          cat ../out/$MC/result.txt 2>/dev/null || { echo "no result"; grep -iE "error|exception|mixin" run/logs/latest.log | head -30; }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.mc }}", path: out, retention-days: 3 }
+  publish:
+    needs: build-test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: arts, pattern: "out-*", merge-multiple: true }
+      - run: |
+          git init -q pub && cd pub && git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          mkdir results && cp -r ../arts/. results/
+          find results -name '*.log' -size +2M -exec sh -c 'tail -c 2000000 "$1" > "$1.t" && mv "$1.t" "$1"' _ {} \;
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git checkout -q -b selfie-ci-out && git add -A && git commit -qm "selfie CI results ${{ github.sha }}" && git push -qf origin selfie-ci-out

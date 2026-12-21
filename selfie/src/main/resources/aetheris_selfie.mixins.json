@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "gg.aetheris.selfie.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "client": ["CameraMixin", "HudMixin", "MinecraftMixin", "ModelMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

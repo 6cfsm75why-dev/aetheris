@@ -9,15 +9,9 @@ def mc = project.findProperty('mc') ?: '1.21.1'
 def unobf = mc.startsWith('2')            // 26.1 and newer ship without obfuscation
 apply plugin: unobf ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
 
-// which adapter folder to compile, and which Java to target
+// which Java to target
 def v = { String s -> def p = (s.tokenize('.').collect { it as int } + [0, 0, 0]); p[0] * 10000 + p[1] * 100 + p[2] }
 def n = v(mc)
-def adapter = project.findProperty('adapter') ?: (
-    n >= v('26.1') ? 'v26' :
-    n >= v('1.21.9') ? 'v1219' :
-    n >= v('1.21.6') ? 'v1216' :
-    n >= v('1.21.2') ? 'v1212' :
-    n >= v('1.21') ? 'v121' : 'v120')
 def javaVer = n >= v('26.1') ? 25 : (n >= v('1.20.5') ? 21 : 17)
 
 version = "${mod_version}+${mc}"
@@ -36,8 +30,44 @@ dependencies {
     }
 }
 
-sourceSets.main.java.srcDirs += "src/${adapter}/java"
-sourceSets.main.resources.srcDirs += "src/${adapter}/resources"
+// A tiny preprocessor: lines between //#if MC >= 12106 ... //#elseif ... //#else ... //#endif are kept
+// only when the condition matches the Minecraft version being built (MC = 1.21.6 -> 12106, 26.1.2 -> 260102).
+def ppDir = layout.buildDirectory.dir("pp/java").get().asFile
+def mcCode = n
+def evalCond = { String c ->
+    c.split('&&').every { part ->
+        def m = (part.trim() =~ /MC\s*(>=|<=|==|!=|>|<)\s*(\d+)/)
+        if (!m.matches()) throw new GradleException("bad //#if: " + c)
+        def x = m[0][2] as int
+        switch (m[0][1]) { case '>=': return mcCode >= x; case '<=': return mcCode <= x; case '>': return mcCode > x
+            case '<': return mcCode < x; case '==': return mcCode == x; default: return mcCode != x }
+    }
+}
+def preprocess = tasks.register('preprocessJava') {
+    inputs.dir('src/main/java'); inputs.property('mc', mc); outputs.dir(ppDir)
+    doLast {
+        project.delete(ppDir)
+        fileTree('src/main/java').visit { d ->
+            if (d.directory) return
+            def out = new File(ppDir, d.relativePath.pathString); out.parentFile.mkdirs()
+            def stack = []   // each: [active, anyTaken]
+            def lines = d.file.readLines('UTF-8').collect { line ->
+                def t = line.trim()
+                def on = { stack.every { it[0] } }
+                if (t.startsWith('//#if ')) { def parentOn = on(); def c = parentOn && evalCond(t.substring(6)); stack << [c, c]; return '' }
+                if (t.startsWith('//#elseif ')) { def top = stack.pop(); def parentOn = on(); def c = parentOn && !top[1] && evalCond(t.substring(10)); stack << [c, top[1] || c]; return '' }
+                if (t == '//#else') { def top = stack.pop(); def parentOn = on(); stack << [parentOn && !top[1], true]; return '' }
+                if (t == '//#endif') { stack.pop(); return '' }
+                return on() ? line : ''
+            }
+            if (!stack.isEmpty()) throw new GradleException("unclosed //#if in " + d.relativePath)
+            out.write(lines.join('\n') + '\n', 'UTF-8')
+        }
+    }
+}
+sourceSets.main.java.srcDirs = [ppDir]
+tasks.named('compileJava') { dependsOn preprocess }
+afterEvaluate { tasks.matching { it.name == 'sourcesJar' || it.name.startsWith('genSources') }.configureEach { dependsOn preprocess } }
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(javaVer) } }
 tasks.withType(JavaCompile).configureEach { it.options.release = javaVer; it.options.encoding = 'UTF-8' }
@@ -45,7 +75,21 @@ tasks.withType(JavaCompile).configureEach { it.options.release = javaVer; it.opt
 processResources {
     def props = [version: project.version, mc: mc, java: javaVer]
     inputs.properties props
-    filesMatching('fabric.mod.json') { expand props }
+    filesMatching(['fabric.mod.json', 'aetheris_selfie.mixins.json']) { expand props }
 }
 
-tasks.register('printInfo') { doLast { println "MC=${mc} adapter=${adapter} java=${javaVer} unobf=${unobf}" } }
+tasks.register('printInfo') { doLast { println "MC=${mc} code=${n} java=${javaVer} unobf=${unobf}" } }
+
+// In-game self-test (CI): gradle runClient -Pmc=X -PselfieTest
+loom {
+    runs {
+        client {
+            runDir 'run'
+            if (project.hasProperty('selfieTest')) {
+                vmArg "-Daetheris.selfie.autotest=${file('run/selfie-test').absolutePath}"
+                programArgs '--quickPlaySingleplayer', 'test', '--width', '1280', '--height', '720'
+            }
+        }
+        server { runDir 'run' }
+    }
+}

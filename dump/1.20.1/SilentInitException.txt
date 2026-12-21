@@ -1,0 +1,5 @@
+Compiled from "SilentInitException.java"
+public class net.minecraft.client.main.SilentInitException extends java.lang.RuntimeException {
+  public net.minecraft.client.main.SilentInitException(java.lang.String);
+  public net.minecraft.client.main.SilentInitException(java.lang.String, java.lang.Throwable);
+}

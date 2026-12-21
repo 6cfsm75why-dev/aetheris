@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "aetheris_selfie",
+  "version": "${version}",
+  "name": "Aetheris Selfie",
+  "description": "Selfie mode, built into the Aetheris launcher.",
+  "environment": "client",
+  "entrypoints": { "client": ["gg.aetheris.selfie.SelfieBoot"] },
+  "mixins": ["aetheris_selfie.mixins.json"],
+  "depends": { "fabricloader": ">=0.15", "minecraft": "${mc}" }
+}

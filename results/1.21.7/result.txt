@@ -1,0 +1,14 @@
+PASS selfie mode opens
+PASS camera switched to front view
+PASS picture 0-default-no-hints
+PASS pose is Wave
+PASS picture 1-selfie-screen
+PASS picture 2-wave
+PASS picture 3-peace-closer
+PASS picture 4-point-wide-turned
+PASS photo saved to screenshots (selfie_2026-12-21_17.11.33.png, 233 KB)
+PASS picture 6-after-photo
+PASS selfie mode closes
+PASS camera back to first person
+PASS picture 7-after-exit
+RESULT PASS

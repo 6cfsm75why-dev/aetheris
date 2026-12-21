@@ -1,0 +1,13 @@
+Compiled from "PictureInPictureRenderState.java"
+public interface net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState extends net.minecraft.client.gui.render.state.ScreenArea {
+  public static final org.joml.Matrix3x2f IDENTITY_POSE;
+  public abstract int x0();
+  public abstract int x1();
+  public abstract int y0();
+  public abstract int y1();
+  public abstract float scale();
+  public default org.joml.Matrix3x2f pose();
+  public abstract net.minecraft.client.gui.navigation.ScreenRectangle scissorArea();
+  public static net.minecraft.client.gui.navigation.ScreenRectangle getBounds(int, int, int, int, net.minecraft.client.gui.navigation.ScreenRectangle);
+  static {};
+}

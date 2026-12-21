@@ -1,0 +1,26 @@
+Compiled from "GuiSignRenderState.java"
+public final class net.minecraft.client.gui.render.state.pip.GuiSignRenderState extends java.lang.Record implements net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState {
+  private final net.minecraft.client.model.Model$Simple signModel;
+  private final net.minecraft.world.level.block.state.properties.WoodType woodType;
+  private final int x0;
+  private final int y0;
+  private final int x1;
+  private final int y1;
+  private final float scale;
+  private final net.minecraft.client.gui.navigation.ScreenRectangle scissorArea;
+  private final net.minecraft.client.gui.navigation.ScreenRectangle bounds;
+  public net.minecraft.client.gui.render.state.pip.GuiSignRenderState(net.minecraft.client.model.Model$Simple, net.minecraft.world.level.block.state.properties.WoodType, int, int, int, int, float, net.minecraft.client.gui.navigation.ScreenRectangle);
+  public net.minecraft.client.gui.render.state.pip.GuiSignRenderState(net.minecraft.client.model.Model$Simple, net.minecraft.world.level.block.state.properties.WoodType, int, int, int, int, float, net.minecraft.client.gui.navigation.ScreenRectangle, net.minecraft.client.gui.navigation.ScreenRectangle);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.client.model.Model$Simple signModel();
+  public net.minecraft.world.level.block.state.properties.WoodType woodType();
+  public int x0();
+  public int y0();
+  public int x1();
+  public int y1();
+  public float scale();
+  public net.minecraft.client.gui.navigation.ScreenRectangle scissorArea();
+  public net.minecraft.client.gui.navigation.ScreenRectangle bounds();
+}

@@ -1,0 +1,32 @@
+Compiled from "GuiPipeline.java"
+public final class net.minecraft.client.gui.GuiPipeline {
+  public static final net.minecraft.client.gui.GuiPipeline DEFAULT;
+  public static final net.minecraft.client.gui.GuiPipeline INVERT;
+  public static final net.minecraft.client.gui.GuiPipeline TEXT_HIGHLIGHT;
+  public static final net.minecraft.client.gui.GuiPipeline TEXTURED;
+  public static final net.minecraft.client.gui.GuiPipeline TEXTURED_PREMULTIPLIED_ALPHA;
+  public static final net.minecraft.client.gui.GuiPipeline OPAQUE_TEXTURED_BACKGROUND;
+  public static final net.minecraft.client.gui.GuiPipeline NAUSEA_OVERLAY;
+  public static final net.minecraft.client.gui.GuiPipeline VIGNETTE;
+  public static final net.minecraft.client.gui.GuiPipeline CROSSHAIR;
+  public static final net.minecraft.client.gui.GuiPipeline MOJANG_LOGO;
+  public static final net.minecraft.client.gui.GuiPipeline TEXT;
+  public static final net.minecraft.client.gui.GuiPipeline TEXT_GRAYSCALE;
+  public static final net.minecraft.client.gui.GuiPipeline END_PORTAL;
+  private static int nextSortKey;
+  private static int sortKeySeed;
+  private final int sortKey;
+  private final java.util.function.Supplier<com.mojang.blaze3d.pipeline.RenderPipeline> pipelineSupplier;
+  private com.mojang.blaze3d.pipeline.RenderPipeline cachedPipeline;
+  private net.minecraft.client.gui.GuiPipeline(java.util.function.Supplier<com.mojang.blaze3d.pipeline.RenderPipeline>);
+  public static net.minecraft.client.gui.GuiPipeline of(net.minecraft.client.renderer.pipeline.variant.GuiRenderPipelineVariant);
+  public static net.minecraft.client.gui.GuiPipeline of(java.util.function.Supplier<com.mojang.blaze3d.pipeline.RenderPipeline>);
+  public com.mojang.blaze3d.pipeline.RenderPipeline pipeline();
+  public int getSortKey();
+  public static void updateSortKeySeed();
+  private static com.mojang.blaze3d.pipeline.RenderPipeline lambda$of$0(net.minecraft.client.renderer.pipeline.variant.GuiRenderPipelineVariant);
+  private static com.mojang.blaze3d.pipeline.RenderPipeline lambda$static$2();
+  private static com.mojang.blaze3d.pipeline.RenderPipeline lambda$static$1();
+  private static com.mojang.blaze3d.pipeline.RenderPipeline lambda$static$0();
+  static {};
+}

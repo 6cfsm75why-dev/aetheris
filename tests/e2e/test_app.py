@@ -115,6 +115,12 @@ def _():
     assert 'FakeLib loaded from classpath' in t, 'classpath wrong'
     assert 'MC_ACCESS_TOKEN_SECRET' not in t, 'token leaked in logs'
     assert 'Loading 2 mods' in t, 'fabric main class not used'
+    # Selfie mode is added to the Fabric 1.21.1 instance without touching its mods folder
+    assert 'Selfie mode is on: press F6 in game' in t, 'selfie not added'
+    p, _ = inst_by_name('Test Fabric')
+    assert 'key=F6' in open(p + '/minecraft/config/aetheris-selfie.properties').read()
+    jar = f'{DATA}/gg.aetheris.launcher/selfie/aetheris-selfie-1.21.1.jar'
+    assert os.path.getsize(jar) > 5000 and not any('selfie' in f for f in os.listdir(p + '/minecraft/mods'))
     shot('08-console')
     nav('Library'); click_text('STOP'); wait(lambda: 'PLAY' in body() and 'STOP' not in body(), 20, msg='stopped')
 

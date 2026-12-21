@@ -6,7 +6,7 @@
 Built with **Tauri 2** (Rust backend) and **React, Vite, Tailwind** (UI).
 
 ## Install
-Download `Aetheris-Setup-0.5.1.exe` from the [latest release](https://github.com/6cfsm75why-dev/aetheris/releases/latest). It installs for your Windows user only (no admin), adds Start menu and desktop shortcuts, and keeps your worlds if you uninstall. Windows SmartScreen will say "unknown publisher" because the app isn't code-signed yet: click **More info → Run anyway**.
+Download `Aetheris-Setup-0.6.0.exe` from the [latest release](https://github.com/6cfsm75why-dev/aetheris/releases/latest). It installs for your Windows user only (no admin), adds Start menu and desktop shortcuts, and keeps your worlds if you uninstall. Windows SmartScreen will say "unknown publisher" because the app isn't code-signed yet: click **More info → Run anyway**.
 
 ## Microsoft sign-in
 Aetheris uses its own Azure app (client ID `893c33d7-830b-4e43-ba15-67903bb704b9`), so there's nothing to set up. Sign-in starts working once Mojang approves that app ID; until then Microsoft accounts get a "403" error. Developers can point it at their own Azure app under **Settings → Microsoft sign-in → Advanced**.
@@ -27,6 +27,7 @@ Aetheris uses its own Azure app (client ID `893c33d7-830b-4e43-ba15-67903bb704b9
 | Skins | 3D wardrobe preview with 12 poses; import a PNG or copy a player's skin by name; wear it on your account |
 | Capes | Your capes from Minecraft, OptiFine, MinecraftCapes and LabyMod; switch your official cape; design your own (cape and elytra) |
 | Render studio | Pose your player (12 poses or by hand), pick shot, background and lighting, render a PNG up to 4K for profile pictures and banners; light it with your own HDRIs |
+| Selfie mode | GTA-style selfie camera in game (F6): poses, grid, photos, Minecraft-style screen. Built in for every release 1.20.1 to 26.4.1 on Vanilla, Fabric and Quilt; nothing to install |
 | Friends can join | playit.gg (official agent, downloaded on first use) or UPnP |
 
 ## Build it yourself
@@ -59,3 +60,6 @@ The landing page is `docs/index.html`, a single file served by GitHub Pages from
 
 ---
 Aetheris is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB.
+
+## Selfie mode add-on
+`selfie/` is the in-game part: a small Fabric add-on built once per Minecraft version from one source (`//#if MC >= …` lines). `.github/workflows/selfie.yml` builds it for 1.20.1 to 26.4.1, starts each real game in a virtual screen and runs a self-test. The tested jars live in `src-tauri/selfie/` and Aetheris loads the right one with `-Dfabric.addMods` when you press Play.

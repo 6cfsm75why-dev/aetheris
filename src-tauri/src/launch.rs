@@ -210,7 +210,7 @@ fn collect_args(arr: &Value, vars: &HashMap<&str, String>) -> Vec<String> {
     out
 }
 
-pub fn build_command(inst: &Instance, v: &Value, java: &crate::java::JavaRuntime, sess: &crate::auth::Session) -> anyhow::Result<Vec<String>> {
+pub fn build_command(inst: &Instance, v: &Value, java: &crate::java::JavaRuntime, sess: &crate::auth::Session, extra_jvm: &[String]) -> anyhow::Result<Vec<String>> {
     let game_dir = inst.game_dir();
     std::fs::create_dir_all(&game_dir)?;
     let libs = crate::versions::library_files(v);
@@ -248,6 +248,7 @@ pub fn build_command(inst: &Instance, v: &Value, java: &crate::java::JavaRuntime
 
     let mut cmd = vec![java.bin(true).to_string_lossy().to_string()];
     cmd.extend(memory_and_flags(inst, java.major));
+    cmd.extend(extra_jvm.iter().cloned());
     cmd.push("-Dlog4j2.formatMsgNoLookups=true".into());
     if let Some(arg) = v["logging"]["client"]["argument"].as_str() {
         let f = v["logging"]["client"]["file"]["id"].as_str().unwrap_or("client.xml");
@@ -281,8 +282,9 @@ pub async fn launch_instance(id: String) -> CmdResult<()> {
         let (inst, v, java) = install(&id, false).await.map_err(|e| e.to_string())?;
         game_event(&id, "starting", "Signing in");
         let sess = crate::auth::session(&acc).await?;
-        let cmd = build_command(&inst, &v, &java, &sess).map_err(|e| e.to_string())?;
-        spawn_game(inst, cmd, sess.token).await.map_err(|e| e.to_string())
+        let (run_inst, run_v, extra, note) = with_selfie(&inst, v).await;
+        let cmd = build_command(&run_inst, &run_v, &java, &sess, &extra).map_err(|e| e.to_string())?;
+        spawn_game(inst, cmd, sess.token, note).await.map_err(|e| e.to_string())
     }.await;
     if let Err(e) = &res {
         emit("game", GameEvent { id: id.clone(), state: "error".into(), message: e.clone(), code: None, analysis: None });
@@ -290,10 +292,40 @@ pub async fn launch_instance(id: String) -> CmdResult<()> {
     res
 }
 
-async fn spawn_game(inst: Instance, cmd: Vec<String>, token: String) -> anyhow::Result<()> {
+/// Add Selfie mode when it's on and this instance can have it. Vanilla instances start through Fabric for this;
+/// if that can't be set up (offline, say), the game still starts normally, just without selfie mode.
+async fn with_selfie(inst: &Instance, v: Value) -> (Instance, Value, Vec<String>, Option<(&'static str, String)>) {
+    let Some(plan) = crate::selfie::plan(inst) else { return (inst.clone(), v, vec![], None) };
+    crate::selfie::write_config(inst);
+    let key = crate::selfie::clean_key(&crate::settings::get().selfie_key);
+    if !plan.via_fabric {
+        return (inst.clone(), v, crate::selfie::jvm_args(&plan), Some(("INFO", format!("Selfie mode is on: press {key} in game"))));
+    }
+    let task = Task::new("install", Some(&inst.id), &format!("{} · Selfie mode", inst.name), "Setting up selfie mode");
+    let r: anyhow::Result<(String, Value)> = async {
+        let id = crate::versions::install_loader("fabric", &inst.mc, "", &task).await?;
+        let fv = crate::versions::install_version(&id, &task).await?;
+        Ok((id, fv))
+    }.await;
+    match r {
+        Ok((id, fv)) => {
+            task.finish();
+            let mut run = inst.clone();
+            run.version_id = id;
+            (run, fv, crate::selfie::jvm_args(&plan), Some(("INFO", format!("Selfie mode is on: press {key} in game"))))
+        }
+        Err(e) => {
+            task.fail(&e.to_string());
+            (inst.clone(), v, vec![], Some(("WARN", format!("Selfie mode couldn't be set up this time ({e}); starting without it"))))
+        }
+    }
+}
+
+async fn spawn_game(inst: Instance, cmd: Vec<String>, token: String, note: Option<(&'static str, String)>) -> anyhow::Result<()> {
     let id = inst.id.clone();
     game_logs_clear(id.clone());
     push_log(&id, "INFO", "Aetheris", &format!("Launching {} ({}) with Java from {}", inst.name, inst.version_id, cmd[0]), None);
+    if let Some((lvl, msg)) = note { push_log(&id, lvl, "Aetheris", &msg, None); }
     let mut c = tokio::process::Command::new(&cmd[0]);
     c.args(&cmd[1..]).current_dir(inst.game_dir())
         .stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());

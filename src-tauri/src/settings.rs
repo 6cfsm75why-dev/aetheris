@@ -14,11 +14,15 @@ pub struct Settings {
     pub default_ram: u32,
     /// Keep the launcher open while playing (false = minimise it).
     pub keep_open: bool,
+    /// Selfie mode in game (Vanilla, Fabric and Quilt, Minecraft 1.20.1 and newer).
+    pub selfie: bool,
+    /// Key that opens selfie mode: F1–F12, A–Z, 0–9, Insert, Home, End, PageUp, PageDown.
+    pub selfie_key: String,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { ms_client_id: String::new(), curseforge_key: String::new(), default_ram: 4, keep_open: true }
+        Settings { ms_client_id: String::new(), curseforge_key: String::new(), default_ram: 4, keep_open: true, selfie: true, selfie_key: "F6".into() }
     }
 }
 
@@ -54,6 +58,7 @@ pub fn settings_set(settings: Settings) -> CmdResult<Settings> {
     s.ms_client_id = s.ms_client_id.trim().to_string();
     s.curseforge_key = s.curseforge_key.trim().to_string();
     s.default_ram = s.default_ram.clamp(1, 64);
+    s.selfie_key = crate::selfie::clean_key(&s.selfie_key);
     write_json(&data().join("settings.json"), &s).es()?;
     *CACHE.lock().unwrap() = Some(s.clone());
     Ok(s)

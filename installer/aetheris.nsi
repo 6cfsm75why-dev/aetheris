@@ -5,7 +5,7 @@ SetCompressor /SOLID lzma
 !include "LogicLib.nsh"
 
 !define APPNAME "Aetheris"
-!define VERSION "0.5.1"
+!define VERSION "0.6.0"
 !define PUBLISHER "Aetheris"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Aetheris"
 

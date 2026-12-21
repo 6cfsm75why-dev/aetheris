@@ -45,6 +45,27 @@ export default function SettingsView({ ctx }) {
       </Card>
 
       <Card className="p-5">
+        <SectionTitle icon={I.Camera} right={s.selfie ? <Badge className="bg-emerald-500/15 text-emerald-300 ring-emerald-400/30">On</Badge> : <Badge className="bg-white/5 text-slate-400 ring-white/10">Off</Badge>}>Selfie mode</SectionTitle>
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="flex-1"><div className="text-[13px] font-semibold text-white">Selfie mode in game</div><div className="text-[11px] leading-relaxed text-slate-500">Turns the camera round to face you with your arm held out, like a phone selfie. Works on Vanilla, Fabric and Quilt instances, Minecraft 1.20.1 and newer. Photos go in the instance's screenshots folder.</div></div>
+            <Toggle on={s.selfie} onChange={(v) => setS({ ...s, selfie: v })} label="Selfie mode" />
+          </div>
+          <div className={cx('flex items-center gap-3', !s.selfie && 'pointer-events-none opacity-40')}>
+            <label htmlFor="set-selfie-key" className="flex-1 text-[13px] font-semibold text-slate-300">Key to open it</label>
+            <select id="set-selfie-key" value={s.selfie_key} onChange={(e) => setS({ ...s, selfie_key: e.target.value })} className={cx(inputCls, 'w-32')}>
+              {['F6', 'F7', 'F8', 'F9', 'F10', 'F12', 'INSERT', 'HOME', 'END', 'PAGEUP', 'PAGEDOWN', 'J', 'K', 'U', 'Y', 'Z'].map((k) => <option key={k} value={k}>{k === 'PAGEUP' ? 'Page Up' : k === 'PAGEDOWN' ? 'Page Down' : k[0] + k.slice(1).toLowerCase()}</option>)}
+            </select>
+          </div>
+          <div className={cx('grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-xl bg-ink-950/60 p-3.5 text-[12px] text-slate-400 ring-1 ring-white/[0.06] sm:grid-cols-3', !s.selfie && 'opacity-40')}>
+            {[[s.selfie_key, 'Open or close'], ['Arrow keys', 'Move the camera'], ['Shift + ↑ ↓', 'Closer or further'], ['Shift + ← →', 'Turn around you'], ['Page Up / Down', 'Tilt'], [', and .', 'Change pose'], ['G', 'Grid'], ['H', 'Hide the hints'], ['R', 'Reset the camera'], ['Enter', 'Take photo'], ['Mouse', 'Turn your head']].map(([k, t]) => (
+              <div key={t} className="flex items-center gap-2"><kbd className="rounded-md bg-white/[0.07] px-1.5 py-0.5 font-mono text-[11px] text-slate-200 ring-1 ring-white/10">{k}</kbd>{t}</div>
+            ))}
+          </div>
+        </div>
+      </Card>
+
+      <Card className="p-5">
         <SectionTitle icon={I.SlidersHorizontal}>Launcher</SectionTitle>
         <div className="space-y-5">
           <div className="flex items-center gap-3"><div className="flex-1"><div className="text-[13px] font-semibold text-white">Keep Aetheris open while playing</div><div className="text-[11px] text-slate-500">Off minimises the launcher when the game starts</div></div><Toggle on={s.keep_open} onChange={(v) => setS({ ...s, keep_open: v })} label="Keep open" /></div>

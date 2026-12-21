@@ -1,6 +1,6 @@
 package gg.aetheris.selfie;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
@@ -27,7 +27,8 @@ public final class Selfie {
     static float flash;             // white flash after a photo, 1 → 0
     static String message; static long messageUntil;
     static Object savedCameraType;
-    private static final boolean[] wasDown = new boolean[400];
+    private static final java.util.Set<Integer> wasDown = new java.util.HashSet<>();
+
 
     // ------------------------------------------------------------------ lifecycle
 
@@ -75,39 +76,36 @@ public final class Selfie {
         }
         if (!canUseKeys) return;
 
-        boolean shift = down(GLFW.GLFW_KEY_LEFT_SHIFT) || down(GLFW.GLFW_KEY_RIGHT_SHIFT);
+        boolean shift = down(InputConstants.KEY_LSHIFT) || down(InputConstants.KEY_RSHIFT);
         double step = 0.06;
         if (shift) {
-            if (down(GLFW.GLFW_KEY_UP)) dist = Math.max(0.55, dist - step);
-            if (down(GLFW.GLFW_KEY_DOWN)) dist = Math.min(3.2, dist + step);
-            if (down(GLFW.GLFW_KEY_LEFT)) turn = Math.max(-65, turn - 2.5);
-            if (down(GLFW.GLFW_KEY_RIGHT)) turn = Math.min(65, turn + 2.5);
+            if (down(InputConstants.KEY_UP)) dist = Math.max(0.55, dist - step);
+            if (down(InputConstants.KEY_DOWN)) dist = Math.min(3.2, dist + step);
+            if (down(InputConstants.KEY_LEFT)) turn = Math.max(-65, turn - 2.5);
+            if (down(InputConstants.KEY_RIGHT)) turn = Math.min(65, turn + 2.5);
         } else {
-            if (down(GLFW.GLFW_KEY_LEFT)) offX = Math.min(1.2, offX + step * 0.6);
-            if (down(GLFW.GLFW_KEY_RIGHT)) offX = Math.max(-1.2, offX - step * 0.6);
-            if (down(GLFW.GLFW_KEY_UP)) offY = Math.min(0.9, offY + step * 0.6);
-            if (down(GLFW.GLFW_KEY_DOWN)) offY = Math.max(-1.1, offY - step * 0.6);
+            if (down(InputConstants.KEY_LEFT)) offX = Math.min(1.2, offX + step * 0.6);
+            if (down(InputConstants.KEY_RIGHT)) offX = Math.max(-1.2, offX - step * 0.6);
+            if (down(InputConstants.KEY_UP)) offY = Math.min(0.9, offY + step * 0.6);
+            if (down(InputConstants.KEY_DOWN)) offY = Math.max(-1.1, offY - step * 0.6);
         }
-        if (down(GLFW.GLFW_KEY_PAGE_UP)) tilt = Math.max(-40, tilt - 2);
-        if (down(GLFW.GLFW_KEY_PAGE_DOWN)) tilt = Math.min(40, tilt + 2);
-        if (pressed(GLFW.GLFW_KEY_PERIOD)) nextPose(1);
-        if (pressed(GLFW.GLFW_KEY_COMMA)) nextPose(-1);
-        if (pressed(GLFW.GLFW_KEY_G)) grid = !grid;
-        if (pressed(GLFW.GLFW_KEY_H)) hints = !hints;
-        if (pressed(GLFW.GLFW_KEY_R)) { dist = 1.35; offX = 0.22; offY = -0.08; turn = 0; tilt = 0; }
-        if (pressed(GLFW.GLFW_KEY_ENTER) || pressed(GLFW.GLFW_KEY_KP_ENTER)) takePhoto();
-        if (pressed(GLFW.GLFW_KEY_BACKSPACE)) exit();
+        if (down(InputConstants.KEY_PAGEUP)) tilt = Math.max(-40, tilt - 2);
+        if (down(InputConstants.KEY_PAGEDOWN)) tilt = Math.min(40, tilt + 2);
+        if (pressed(InputConstants.KEY_PERIOD)) nextPose(1);
+        if (pressed(InputConstants.KEY_COMMA)) nextPose(-1);
+        if (pressed(InputConstants.KEY_G)) grid = !grid;
+        if (pressed(InputConstants.KEY_H)) hints = !hints;
+        if (pressed(InputConstants.KEY_R)) { dist = 1.35; offX = 0.22; offY = -0.08; turn = 0; tilt = 0; }
+        if (pressed(InputConstants.KEY_RETURN) || pressed(InputConstants.KEY_NUMPADENTER)) takePhoto();
+        if (pressed(InputConstants.KEY_BACKSPACE)) exit();
     }
 
-    static boolean down(int key) {
-        long w = GLFW.glfwGetCurrentContext();
-        return w != 0 && GLFW.glfwGetKey(w, key) == GLFW.GLFW_PRESS;
-    }
+    static boolean down(int key) { return Compat.keyDown(key); }
 
     /** True once per key press (not while held). */
     static boolean pressed(int key) {
-        boolean d = down(key), was = key < wasDown.length && wasDown[key];
-        if (key < wasDown.length) wasDown[key] = d;
+        boolean d = down(key), was = wasDown.contains(key);
+        if (d) wasDown.add(key); else wasDown.remove(key);
         return d && !was;
     }
 

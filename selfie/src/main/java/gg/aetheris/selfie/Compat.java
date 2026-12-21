@@ -24,6 +24,16 @@ public final class Compat {
         //#endif
     }
 
+    public static boolean keyDown(int key) {
+        //#if MC >= 260300
+        return com.mojang.blaze3d.platform.InputConstants.isKeyDown(key);
+        //#elseif MC >= 12109
+        return com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc().getWindow(), key);
+        //#else
+        return com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc().getWindow().getWindow(), key);
+        //#endif
+    }
+
     public static Object getCameraType() { return mc().options.getCameraType(); }
     public static void setCameraType(Object t) { mc().options.setCameraType((CameraType) t); }
     public static void setFrontCamera() { mc().options.setCameraType(CameraType.THIRD_PERSON_FRONT); }

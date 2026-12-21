@@ -17,7 +17,9 @@ final class AutoTest {
 
     static void tick() {
         if (DIR == null) return;
-        if (t < 0) { if (Compat.inWorld() && !Compat.screenOpen()) t = 0; else return; }
+        if (t < 0) {
+            if (Compat.inWorld() && !Compat.screenOpen()) { t = 0; new File(DIR).mkdirs(); } else return;
+        }
         t++;
         try {
             switch (t) {

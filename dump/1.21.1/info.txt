@@ -1,0 +1,31 @@
+jar: 
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.0/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797866235696.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/aetheris/aetheris/selfie/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+A problem occurred configuring root project 'aetheris-selfie'.
+> Could not resolve all artifacts for configuration 'classpath'.
+   > Could not resolve net.fabricmc:fabric-loom:1.20.2.
+     Required by:
+         buildscript of root project 'aetheris-selfie'
+      > Plugin net.fabricmc:fabric-loom:1.20.2 requires at least Gradle 9.9.0. This build uses Gradle 9.4.0.
+
+* Try:
+> Upgrade to at least Gradle 9.9.0. See the instructions at https://docs.gradle.org/9.4.0/userguide/upgrading_version_8.html#sub:updating-gradle.
+> Downgrade plugin net.fabricmc:fabric-loom:1.20.2 to an older version compatible with Gradle 9.4.0.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 8s

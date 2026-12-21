@@ -1,0 +1,12 @@
+com/mojang/blaze3d/platform/NativeImage.class
+net/minecraft/client/Camera.class
+net/minecraft/client/CameraType.class
+net/minecraft/client/KeyboardHandler.class
+net/minecraft/client/Minecraft.class
+net/minecraft/client/Screenshot.class
+net/minecraft/client/gui/Gui.class
+net/minecraft/client/gui/GuiGraphicsExtractor.class
+net/minecraft/client/gui/Hud.class
+net/minecraft/client/model/HumanoidModel.class
+net/minecraft/client/renderer/GameRenderer.class
+net/minecraft/client/renderer/state/gui/GuiRenderState.class

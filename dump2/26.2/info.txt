@@ -1,0 +1,12 @@
+jar: /home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.20.2
+
+> Task :compileJava
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797866548343.json
+
+BUILD SUCCESSFUL in 46s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html

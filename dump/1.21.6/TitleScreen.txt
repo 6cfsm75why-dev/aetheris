@@ -1,0 +1,46 @@
+Compiled from "TitleScreen.java"
+public class net.minecraft.client.gui.screens.TitleScreen extends net.minecraft.client.gui.screens.Screen {
+  private static final org.slf4j.Logger LOGGER;
+  private static final net.minecraft.network.chat.Component TITLE;
+  private static final net.minecraft.network.chat.Component COPYRIGHT_TEXT;
+  private static final java.lang.String DEMO_LEVEL_ID;
+  private net.minecraft.client.gui.components.SplashRenderer splash;
+  private com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen realmsNotificationsScreen;
+  private boolean fading;
+  private long fadeInStart;
+  private final net.minecraft.client.gui.components.LogoRenderer logoRenderer;
+  public net.minecraft.client.gui.screens.TitleScreen();
+  public net.minecraft.client.gui.screens.TitleScreen(boolean);
+  public net.minecraft.client.gui.screens.TitleScreen(boolean, net.minecraft.client.gui.components.LogoRenderer);
+  private boolean realmsNotificationsEnabled();
+  public void tick();
+  public static void registerTextures(net.minecraft.client.renderer.texture.TextureManager);
+  public boolean isPauseScreen();
+  public boolean shouldCloseOnEsc();
+  protected void init();
+  private int createTestWorldButton(int, int);
+  private int createNormalMenuOptions(int, int);
+  private net.minecraft.network.chat.Component getMultiplayerDisabledReason();
+  private int createDemoMenuOptions(int, int);
+  private boolean checkDemoWorldPresence();
+  public void render(net.minecraft.client.gui.GuiGraphics, int, int, float);
+  public void renderBackground(net.minecraft.client.gui.GuiGraphics, int, int, float);
+  public boolean mouseClicked(double, double, int);
+  public void removed();
+  public void added();
+  private void confirmDemo(boolean);
+  private void method_19857(net.minecraft.client.gui.components.Button);
+  private void method_19858(boolean, net.minecraft.client.gui.components.Button);
+  private void method_54589();
+  private void method_55814(net.minecraft.client.gui.components.Button);
+  private void method_19860(net.minecraft.client.gui.components.Button);
+  private void method_19861(net.minecraft.client.gui.components.Button);
+  private void method_64238(net.minecraft.client.gui.components.Button);
+  private void method_41198(net.minecraft.client.gui.components.Button);
+  private void method_20109(net.minecraft.client.gui.components.Button);
+  private void method_19862(net.minecraft.client.gui.components.Button);
+  private void method_19863(net.minecraft.client.gui.components.Button);
+  private void method_19864(net.minecraft.client.gui.components.Button);
+  private static net.minecraft.client.gui.components.LogoRenderer method_48268();
+  static {};
+}

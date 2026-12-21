@@ -1,0 +1,17 @@
+Compiled from "GuiTextRenderState.java"
+public final class net.minecraft.client.gui.render.state.GuiTextRenderState implements net.minecraft.client.gui.render.state.ScreenArea {
+  public final net.minecraft.client.gui.Font font;
+  public final net.minecraft.util.FormattedCharSequence text;
+  public final org.joml.Matrix3x2f pose;
+  public final int x;
+  public final int y;
+  public final int color;
+  public final int backgroundColor;
+  public final boolean dropShadow;
+  public final net.minecraft.client.gui.navigation.ScreenRectangle scissor;
+  private net.minecraft.client.gui.Font$PreparedText preparedText;
+  private net.minecraft.client.gui.navigation.ScreenRectangle bounds;
+  public net.minecraft.client.gui.render.state.GuiTextRenderState(net.minecraft.client.gui.Font, net.minecraft.util.FormattedCharSequence, org.joml.Matrix3x2f, int, int, int, int, boolean, net.minecraft.client.gui.navigation.ScreenRectangle);
+  public net.minecraft.client.gui.Font$PreparedText ensurePrepared();
+  public net.minecraft.client.gui.navigation.ScreenRectangle bounds();
+}

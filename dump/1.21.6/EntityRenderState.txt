@@ -1,0 +1,23 @@
+Compiled from "EntityRenderState.java"
+public class net.minecraft.client.renderer.entity.state.EntityRenderState {
+  public net.minecraft.world.entity.EntityType<?> entityType;
+  public double x;
+  public double y;
+  public double z;
+  public float ageInTicks;
+  public float boundingBoxWidth;
+  public float boundingBoxHeight;
+  public float eyeHeight;
+  public double distanceToCameraSq;
+  public boolean isInvisible;
+  public boolean isDiscrete;
+  public boolean displayFireAnimation;
+  public net.minecraft.world.phys.Vec3 passengerOffset;
+  public net.minecraft.network.chat.Component nameTag;
+  public net.minecraft.world.phys.Vec3 nameTagAttachment;
+  public java.util.List<net.minecraft.client.renderer.entity.state.EntityRenderState$LeashState> leashStates;
+  public net.minecraft.client.renderer.entity.state.HitboxesRenderState hitboxesRenderState;
+  public net.minecraft.client.renderer.entity.state.ServerHitboxesRenderState serverHitboxesRenderState;
+  public net.minecraft.client.renderer.entity.state.EntityRenderState();
+  public void fillCrashReportCategory(net.minecraft.CrashReportCategory);
+}

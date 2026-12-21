@@ -1,0 +1,40 @@
+Compiled from "KeyboardHandler.java"
+public class net.minecraft.client.KeyboardHandler {
+  private static final org.slf4j.Logger LOGGER;
+  public static final int DEBUG_CRASH_TIME;
+  private final net.minecraft.client.Minecraft minecraft;
+  private final com.mojang.blaze3d.platform.ClipboardManager clipboardManager;
+  private long debugCrashKeyTime;
+  private long debugCrashKeyReportedTime;
+  private long debugCrashKeyReportedCount;
+  private boolean handledDebugKey;
+  public net.minecraft.client.KeyboardHandler(net.minecraft.client.Minecraft);
+  private boolean handleChunkDebugKeys(int);
+  private void showDebugChat(net.minecraft.network.chat.Component);
+  private static net.minecraft.network.chat.Component decorateDebugComponent(net.minecraft.ChatFormatting, net.minecraft.network.chat.Component);
+  private void debugWarningComponent(net.minecraft.network.chat.Component);
+  private void debugFeedbackComponent(net.minecraft.network.chat.Component);
+  private void debugFeedbackTranslated(java.lang.String);
+  private void debugFeedbackFormatted(java.lang.String, java.lang.Object...);
+  private boolean handleDebugKeys(int);
+  private void copyRecreateCommand(boolean, boolean);
+  private void copyCreateBlockCommand(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.nbt.CompoundTag);
+  private void copyCreateEntityCommand(net.minecraft.resources.ResourceLocation, net.minecraft.world.phys.Vec3, net.minecraft.nbt.CompoundTag);
+  public void keyPress(long, int, int, int, int);
+  private void charTyped(long, int, int);
+  public void setup(long);
+  public java.lang.String getClipboard();
+  public void setClipboard(java.lang.String);
+  public void tick();
+  private void method_1461(int, long);
+  private void method_22675(long, int, int);
+  private void method_22677(long, int, int);
+  private void method_22676(long, int, int, int, int);
+  private void method_22678(long, int, int, int, int);
+  private void method_1463(net.minecraft.network.chat.Component);
+  private void method_1464(net.minecraft.network.chat.Component);
+  private void method_1471(net.minecraft.resources.ResourceLocation, net.minecraft.world.entity.Entity, net.minecraft.nbt.CompoundTag);
+  private void method_1467(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.nbt.CompoundTag);
+  private static net.minecraft.network.chat.Style method_49711(java.nio.file.Path, net.minecraft.network.chat.Style);
+  static {};
+}

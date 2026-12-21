@@ -1,0 +1,22 @@
+Compiled from "GuiItemRenderState.java"
+public final class net.minecraft.client.gui.render.state.GuiItemRenderState implements net.minecraft.client.gui.render.state.ScreenArea {
+  private final java.lang.String name;
+  private final org.joml.Matrix3x2f pose;
+  private final net.minecraft.client.renderer.item.ItemStackRenderState itemStackRenderState;
+  private final int x;
+  private final int y;
+  private final net.minecraft.client.gui.navigation.ScreenRectangle scissorArea;
+  private final net.minecraft.client.gui.navigation.ScreenRectangle oversizedItemBounds;
+  private final net.minecraft.client.gui.navigation.ScreenRectangle bounds;
+  public net.minecraft.client.gui.render.state.GuiItemRenderState(java.lang.String, org.joml.Matrix3x2f, net.minecraft.client.renderer.item.ItemStackRenderState, int, int, net.minecraft.client.gui.navigation.ScreenRectangle);
+  private net.minecraft.client.gui.navigation.ScreenRectangle calculateOversizedItemBounds();
+  private net.minecraft.client.gui.navigation.ScreenRectangle calculateBounds(net.minecraft.client.gui.navigation.ScreenRectangle);
+  public java.lang.String name();
+  public org.joml.Matrix3x2f pose();
+  public net.minecraft.client.renderer.item.ItemStackRenderState itemStackRenderState();
+  public int x();
+  public int y();
+  public net.minecraft.client.gui.navigation.ScreenRectangle scissorArea();
+  public net.minecraft.client.gui.navigation.ScreenRectangle oversizedItemBounds();
+  public net.minecraft.client.gui.navigation.ScreenRectangle bounds();
+}

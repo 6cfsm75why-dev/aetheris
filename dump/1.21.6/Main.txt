@@ -1,0 +1,14 @@
+Compiled from "Main.java"
+public class net.minecraft.client.main.Main {
+  public net.minecraft.client.main.Main();
+  public static void main(java.lang.String[]);
+  private static net.minecraft.client.main.GameConfig$QuickPlayVariant getQuickPlayVariant(joptsimple.OptionSet, joptsimple.OptionSpec<java.lang.String>, joptsimple.OptionSpec<java.lang.String>, joptsimple.OptionSpec<java.lang.String>);
+  private static java.lang.String unescapeJavaArgument(java.lang.String);
+  private static java.util.Optional<java.lang.String> emptyStringToEmptyOptional(java.lang.String);
+  private static java.util.OptionalInt ofNullable(java.lang.Integer);
+  private static <T> T parseArgument(joptsimple.OptionSet, joptsimple.OptionSpec<T>);
+  private static boolean stringHasValue(java.lang.String);
+  private static boolean hasValidUuid(joptsimple.OptionSpec<java.lang.String>, joptsimple.OptionSet, org.slf4j.Logger);
+  private static boolean isUuidValid(joptsimple.OptionSpec<java.lang.String>, joptsimple.OptionSet, org.slf4j.Logger);
+  static {};
+}

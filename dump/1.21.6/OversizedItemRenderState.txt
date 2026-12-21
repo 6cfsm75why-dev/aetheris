@@ -1,0 +1,21 @@
+Compiled from "OversizedItemRenderState.java"
+public final class net.minecraft.client.gui.render.state.pip.OversizedItemRenderState extends java.lang.Record implements net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState {
+  private final net.minecraft.client.gui.render.state.GuiItemRenderState guiItemRenderState;
+  private final int x0;
+  private final int y0;
+  private final int x1;
+  private final int y1;
+  public net.minecraft.client.gui.render.state.pip.OversizedItemRenderState(net.minecraft.client.gui.render.state.GuiItemRenderState, int, int, int, int);
+  public float scale();
+  public org.joml.Matrix3x2f pose();
+  public net.minecraft.client.gui.navigation.ScreenRectangle scissorArea();
+  public net.minecraft.client.gui.navigation.ScreenRectangle bounds();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.client.gui.render.state.GuiItemRenderState guiItemRenderState();
+  public int x0();
+  public int y0();
+  public int x1();
+  public int y1();
+}

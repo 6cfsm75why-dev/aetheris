@@ -1,0 +1,13 @@
+name: probe
+on: { push: { branches: [ci-probe] } }
+permissions: { contents: write }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "java: $(java -version 2>&1 | head -1)" > probe.txt
+          curl -s -o /dev/null -w "fabric %{http_code}\n" https://maven.fabricmc.net/ >> probe.txt
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git checkout -b ci-probe-out; git add probe.txt; git commit -m probe; git push -f origin ci-probe-out

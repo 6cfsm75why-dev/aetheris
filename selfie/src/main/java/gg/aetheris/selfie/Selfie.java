@@ -133,20 +133,23 @@ public final class Selfie {
     }
 
     /** Phone arm angles relative to where the head points (radians), worked out each frame from the camera. */
-    public static volatile float armPitch = -1.2f, armYaw = 0.3f;
+    public static volatile float armPitch = -1.2f, armYaw = 0.3f, armStretch = 1f;
+    static final double ARM_LENGTH = 0.70;   // 12 model pixels at player scale
 
     /**
-     * Aim the phone arm from the right shoulder at a point past the bottom corner of the picture (below the camera and
-     * out to the player's right, which is the photo's left). The hand is then always just out of shot, so the arm runs
-     * off the edge of the frame, like it's holding the camera.
+     * Aim the phone arm from the right shoulder at a point just beside and below the lens, and stretch it so the hand
+     * ends up behind the camera (like GTA does). The arm then runs from the shoulder out through the bottom corner of
+     * the picture, holding the camera, and the hand itself is never in shot.
      */
     static void aimArm(double ex, double ey, double ez, float yaw, float pitch, double cx, double cy, double cz, double rx, double rz) {
         // shoulder: 5 px to the right of the eyes and 4 px down
         double sx = ex + rx * 0.29, sy = ey - 0.33, sz = ez + rz * 0.29;
         // aim point: well below the camera and out to the side, scaled so it stays off-frame when zoomed out
-        double below = 1.55 + dist * 0.45, side = 0.55 + dist * 0.2;
+        double below = 0.32, side = 0.34;
         double ax = cx + rx * side, ay = cy - below, az = cz + rz * side;
         double vx = ax - sx, vy = ay - sy, vz = az - sz;
+        double len = Math.sqrt(vx * vx + vy * vy + vz * vz);
+        armStretch = (float) Math.max(1.0, (len + 0.25) / ARM_LENGTH);
         // express the arm direction in the head's frame (forward, right, up)
         double py = Math.toRadians(yaw), pp = Math.toRadians(pitch);
         double fx = -Math.sin(py) * Math.cos(pp), fy = -Math.sin(pp), fz = Math.cos(py) * Math.cos(pp);

@@ -25,7 +25,7 @@ public final class Poses {
                 p[6] = -0.15f; p[7] = 0.1f; p[8] = -2.55f + (float) Math.sin(age * 0.55f) * 0.38f;
             }
             case 2 -> { // peace sign beside the face, head tilted towards it
-                p[6] = -2.55f + headX * 0.3f; p[7] = 0.2f + headY * 0.4f; p[8] = -0.42f; p[2] = -0.14f;
+                p[6] = -2.6f + headX * 0.3f; p[7] = -0.15f + headY * 0.4f; p[8] = -0.78f; p[2] = -0.14f;
             }
             case 3 -> { // point at the camera
                 p[6] = -1.55f + headX * 0.8f; p[7] = 0.3f + headY; p[8] = 0f;

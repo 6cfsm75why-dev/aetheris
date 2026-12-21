@@ -44,7 +44,8 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libvulkan1 vulkan-tools imagemagick > /dev/null
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\njoinedFirstServer:true\nnarrator:0\nsoundCategory_master:0.0\nrenderDistance:6\nsimulationDistance:5\n' > run/options.txt
-          Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset & sleep 2 export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5
+          Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset &
+          sleep 2; export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5
           (glxinfo -B; vulkaninfo --summary) > ../out/$MC/gpu.txt 2>&1 || true
           (i=0; while true; do sleep 20; i=$((i+1)); import -window root ../out/$MC/screen-$((i % 4)).png 2>/dev/null; done) &
           timeout 900 gradle runClient -Pmc=$MC -PselfieTest > ../out/$MC/client.log 2>&1 || echo "client exit $?"

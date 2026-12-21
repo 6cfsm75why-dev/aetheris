@@ -145,7 +145,7 @@ public final class Selfie {
         // shoulder: 5 px to the right of the eyes and 4 px down
         double sx = ex + rx * 0.29, sy = ey - 0.33, sz = ez + rz * 0.29;
         // aim point: well below the camera and out to the side, scaled so it stays off-frame when zoomed out
-        double below = 0.32, side = 0.34;
+        double below = 0.55, side = 0.26;
         double ax = cx + rx * side, ay = cy - below, az = cz + rz * side;
         double vx = ax - sx, vy = ay - sy, vz = az - sz;
         double len = Math.sqrt(vx * vx + vy * vy + vz * vz);

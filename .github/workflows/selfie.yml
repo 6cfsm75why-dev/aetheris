@@ -25,7 +25,8 @@ jobs:
         working-directory: selfie
         run: |
           mkdir -p ../out/$MC
-          gradle build -Pmc=$MC > ../out/$MC/build.log 2>&1 && echo ok > ../out/$MC/build-ok || { grep -E "error:|What went wrong" -A6 ../out/$MC/build.log | head -80; exit 1; }
+          for try in 1 2 3; do gradle build -Pmc=$MC > ../out/$MC/build.log 2>&1 && break; grep -q "Could not resolve\|Could not GET\|Read timed out\|Connection reset" ../out/$MC/build.log || break; sleep 15; done
+          grep -q "BUILD SUCCESSFUL" ../out/$MC/build.log && echo ok > ../out/$MC/build-ok || { grep -E "error:|What went wrong" -A6 ../out/$MC/build.log | head -80; exit 1; }
           cp build/libs/aetheris-selfie-*+$MC.jar ../out/$MC/ 2>/dev/null || cp $(ls build/libs/*.jar | grep -v sources | head -1) ../out/$MC/
           ls -la ../out/$MC
       - name: Make a flat test world with this version's server

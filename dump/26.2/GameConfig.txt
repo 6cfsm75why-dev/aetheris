@@ -1,0 +1,9 @@
+Compiled from "GameConfig.java"
+public class net.minecraft.client.main.GameConfig {
+  public final net.minecraft.client.main.GameConfig$UserData user;
+  public final com.mojang.blaze3d.platform.DisplayData display;
+  public final net.minecraft.client.main.GameConfig$FolderData location;
+  public final net.minecraft.client.main.GameConfig$GameData game;
+  public final net.minecraft.client.main.GameConfig$QuickPlayData quickPlay;
+  public net.minecraft.client.main.GameConfig(net.minecraft.client.main.GameConfig$UserData, com.mojang.blaze3d.platform.DisplayData, net.minecraft.client.main.GameConfig$FolderData, net.minecraft.client.main.GameConfig$GameData, net.minecraft.client.main.GameConfig$QuickPlayData);
+}

@@ -1,0 +1,9 @@
+Compiled from "GuiBookModelRenderer.java"
+public class net.minecraft.client.gui.render.pip.GuiBookModelRenderer extends net.minecraft.client.gui.render.pip.PictureInPictureRenderer<net.minecraft.client.renderer.state.gui.pip.GuiBookModelRenderState> {
+  public net.minecraft.client.gui.render.pip.GuiBookModelRenderer();
+  public java.lang.Class<net.minecraft.client.renderer.state.gui.pip.GuiBookModelRenderState> getRenderStateClass();
+  protected void renderToTexture(net.minecraft.client.renderer.state.gui.pip.GuiBookModelRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector);
+  protected float getTranslateY(int, int);
+  protected java.lang.String getTextureLabel();
+  protected void renderToTexture(net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector);
+}

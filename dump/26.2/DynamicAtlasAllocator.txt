@@ -1,0 +1,18 @@
+Compiled from "DynamicAtlasAllocator.java"
+public class net.minecraft.client.gui.render.DynamicAtlasAllocator<K> {
+  private final int width;
+  private final java.util.List<net.minecraft.client.gui.render.DynamicAtlasAllocator$Slot> slots;
+  private final java.util.Map<K, net.minecraft.client.gui.render.DynamicAtlasAllocator$Slot> usedSlotByKey;
+  private final java.util.BitSet freeSlots;
+  public net.minecraft.client.gui.render.DynamicAtlasAllocator(int, int);
+  public boolean reclaimSpaceFor(java.util.Set<K>);
+  public void endFrame();
+  private void freeSlotIf(java.util.function.BiPredicate<K, net.minecraft.client.gui.render.DynamicAtlasAllocator$Slot>);
+  public boolean hasSpaceForAll(java.util.Set<K>);
+  public net.minecraft.client.gui.render.DynamicAtlasAllocator$Slot getOrAllocate(K, boolean);
+  public int freeSlotCount();
+  public java.util.Set<K> usedSlotKeys();
+  private boolean lambda$freeSlotIf$0(java.util.function.BiPredicate, java.util.Map$Entry);
+  private static boolean lambda$endFrame$0(java.lang.Object, net.minecraft.client.gui.render.DynamicAtlasAllocator$Slot);
+  private static boolean lambda$reclaimSpaceFor$0(org.apache.commons.lang3.mutable.MutableInt, java.util.Set, java.lang.Object, net.minecraft.client.gui.render.DynamicAtlasAllocator$Slot);
+}

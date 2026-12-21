@@ -295,6 +295,31 @@ def _():
     assert png[:8] == b'\x89PNG\r\n\x1a\n' and int.from_bytes(png[16:20], 'big') == 410
     click_css("button[aria-label='Close']")
 
+@step('hdri')
+def _():
+    # add your own HDRI: it becomes the background and lights the player
+    import base64
+    b64 = base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sky.hdr'), 'rb').read()).decode()
+    d.execute_script("""const bytes=Uint8Array.from(atob(arguments[0]),c=>c.charCodeAt(0));
+      const dt=new DataTransfer(); dt.items.add(new File([bytes],'sky.hdr'));
+      const inp=document.querySelector("input[aria-label='Choose an HDRI file']"); inp.files=dt.files;
+      inp.dispatchEvent(new Event('change',{bubbles:true}));""", b64)
+    wait_text('Added sky.hdr', 30); wait_text('Rotate'); wait_text('Add the lighting preset too')
+    time.sleep(2); shot('31-hdri')
+    d.find_element(By.XPATH, "//button[normalize-space(.)='Render picture' and not(@disabled)]").click()
+    wait_text('Your render', 60)
+    # the sky from the HDRI is at the top of the picture: blue-ish, not the studio's dark grey
+    px = d.execute_async_script("""const done=arguments[0]; const i=document.querySelector('img[alt="Rendered player"]');
+      const c=document.createElement('canvas'); c.width=i.naturalWidth; c.height=i.naturalHeight; const g=c.getContext('2d'); g.drawImage(i,0,0);
+      done([...g.getImageData(8,8,1,1).data]);""")
+    assert px[2] > 120 and px[2] > px[0], px
+    shot('32-hdri-result')
+    click_css("button[aria-label='Close']")
+    # it's still there after a reload
+    d.refresh(); time.sleep(1); nav('Render'); wait_text('sky', 20); wait_text('Rotate', 20)
+    d.find_element(By.CSS_SELECTOR, "button[aria-label='Remove sky.hdr']").click()
+    wait(lambda: 'Rotate' not in body(), 10, msg='HDRI removed')
+
 @step('restart_persist')
 def _():
     d.refresh(); wait_text('Old School', 15); wait_text('Test Fabric', 15)

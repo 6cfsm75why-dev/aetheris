@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { call, errText, pickSave } from '../api';
 import { I, cx, Btn, Modal, Segmented } from '../ui';
-import { createStudio, renderStill, RENDER_POSES, FRAMES, ANGLES, BACKDROPS, LIGHTS } from '../render/studio';
+import { createStudio, renderStill, loadHdri, RENDER_POSES, FRAMES, ANGLES, BACKDROPS, LIGHTS, HDRI_BACKDROP } from '../render/studio';
+import { hdriList, hdriGet, hdriAdd, hdriDelete } from '../render/hdriStore';
 import { starterSkin } from '../skins/skinUtils';
 
 const SIZES = [512, 1024, 2048, 4096];
@@ -168,6 +169,11 @@ export default function Render({ ctx }) {
   const [bloom, setBloom] = useState(saved0.bloom ?? true);
   const [outer, setOuter] = useState(true);
   const [size, setSize] = useState(saved0.size || 1024);
+  const [hdris, setHdris] = useState([]);
+  const [hdriId, setHdriId] = useState(saved0.hdriId || null);
+  const [hdriOpts, setHdriOpts] = useState({ hdriRotate: 0, hdriStrength: 1, hdriBlur: 0, hdriLights: false, ...(saved0.hdriOpts || {}) });
+  const [hdriBusy, setHdriBusy] = useState('');
+  const hdriInput = useRef(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const studio = useRef(null);
@@ -183,13 +189,15 @@ export default function Render({ ctx }) {
     if (account?.kind === 'msa' && account.skin_url) call('skin_account_current').then((s) => s && setAccountSkin({ id: 'account', name: 'Your profile skin', variant: s.variant, data_url: s.data_url })).catch(() => {});
     if (account) call('capes_lookup', { name: account.name }).then((r) => setCapes((l) => [...l.filter((c) => !c.key.startsWith('mine:')), ...r.found.map((f) => ({ key: `mine:${f.provider}`, name: `${f.label} cape`, src: f.data_url }))])).catch(() => {});
   }, [account?.uuid]);
-  useEffect(() => keep({ skinId, capeKey, presetId, frameId, bgId, solid, light, bloom, size }), [skinId, capeKey, presetId, frameId, bgId, solid, light, bloom, size]);
+  useEffect(() => keep({ skinId, capeKey, presetId, frameId, bgId, solid, light, bloom, size, hdriId, hdriOpts }), [skinId, capeKey, presetId, frameId, bgId, solid, light, bloom, size, hdriId, hdriOpts]);
+  useEffect(() => { hdriList().then(setHdris).catch(() => {}); }, []);
 
   const models = [...(accountSkin ? [accountSkin] : []), starter, ...skins];
   const skin = (skinId === 'auto' ? models[0] : models.find((m) => m.id === skinId)) || models[0];
   const cape = capes.find((c) => c.key === capeKey);
   const frame = FRAMES.find((f) => f.id === frameId) || FRAMES[0];
-  const backdrop = BACKDROPS.find((b) => b.id === bgId) || BACKDROPS[0];
+  const hdri = hdris.find((h) => h.id === hdriId);
+  const backdrop = bgId === 'hdri' && hdri ? HDRI_BACKDROP : (BACKDROPS.find((b) => b.id === bgId) || BACKDROPS[0]);
 
   // The studio appears once the preview has a size; poll briefly for it.
   useEffect(() => { const t = setInterval(() => { if (studio.current) { setStudioReady((n) => n + 1); clearInterval(t); } }, 50); return () => clearInterval(t); }, []);
@@ -198,9 +206,37 @@ export default function Render({ ctx }) {
   useEffect(() => { if (S) S.setCape(cape?.src || null, capeMode).catch(() => {}); }, [studioReady, cape?.src, capeMode]);
   useEffect(() => { S?.set({ pose }); }, [studioReady, pose]);
   useEffect(() => { S?.set({ frame }); }, [studioReady, frameId]);
-  useEffect(() => { S?.set({ backdrop, solid }); }, [studioReady, bgId, solid]);
+  useEffect(() => { S?.set({ backdrop, solid }); }, [studioReady, backdrop.id, solid]);
   useEffect(() => { S?.set({ light }); }, [studioReady, light]);
   useEffect(() => { S?.set({ bloom, outer }); }, [studioReady, bloom, outer]);
+  useEffect(() => { S?.set(hdriOpts); }, [studioReady, hdriOpts]);
+  // load the chosen HDRI into the live preview
+  useEffect(() => {
+    if (!S || backdrop.kind !== 'hdri') return;
+    let gone = false;
+    setHdriBusy('Loading HDRI…');
+    hdriGet(hdriId).then((item) => (item ? loadHdri(item) : null)).then((tex) => { if (gone) tex?.dispose(); else S.setHdri(tex); })
+      .catch((e) => { if (!gone) { ctx.toast(`Couldn't open that HDRI: ${errText(e)}`, 'error'); setBgId('obsidian'); } })
+      .finally(() => { if (!gone) setHdriBusy(''); });
+    return () => { gone = true; };
+  }, [studioReady, hdriId, backdrop.kind]);
+
+  const addHdri = async (file) => {
+    if (!file) return;
+    setHdriBusy('Adding HDRI…');
+    try {
+      const item = await hdriAdd(file);
+      setHdris(await hdriList()); setHdriId(item.id); setBgId('hdri');
+      ctx.toast(`Added ${item.name}`);
+    } catch (e) { ctx.toast(errText(e), 'error'); }
+    setHdriBusy('');
+  };
+  const removeHdri = async (h) => {
+    await hdriDelete(h.id).catch(() => {});
+    setHdris(await hdriList().catch(() => []));
+    if (hdriId === h.id) { setHdriId(null); if (bgId === 'hdri') setBgId('obsidian'); }
+  };
+  const setHdriOpt = (k, v) => setHdriOpts((o) => ({ ...o, [k]: v }));
 
   const pickPreset = (p) => { setPresetId(p.id); setPose(clonePose(p.pose)); setCustom(false); };
   const editPose = (p) => { setPose(p); setCustom(true); };
@@ -214,7 +250,8 @@ export default function Render({ ctx }) {
     try {
       // let the button repaint before the GPU gets busy
       await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
-      const r = await renderStill({ skin, cape: cape ? { src: cape.src, mode: capeMode } : null, state: { ...S.state }, long: size });
+      const hdriItem = backdrop.kind === 'hdri' ? await hdriGet(hdriId) : null;
+      const r = await renderStill({ skin, cape: cape ? { src: cape.src, mode: capeMode } : null, hdri: hdriItem, state: { ...S.state }, long: size });
       setResult({ ...r, ms: performance.now() - t0, transparent: backdrop.kind === 'clear' });
     } catch (e) { ctx.toast(`Render failed: ${errText(e)}`, 'error'); }
     setBusy(false);
@@ -284,13 +321,43 @@ export default function Render({ ctx }) {
                 </button>
               ))}
             </div>
+            <div className="mt-3">
+              <div className="mb-1.5 flex items-center text-[12px] text-slate-400">Your HDRIs
+                <button onClick={() => hdriInput.current?.click()} disabled={!!hdriBusy}
+                  className="ml-auto flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold text-emerald-300 ring-1 ring-emerald-400/30 hover:bg-emerald-400/10 disabled:opacity-50"><I.Plus size={13} />Add HDRI…</button>
+                <input ref={hdriInput} type="file" accept=".hdr,.exr,.jpg,.jpeg,.png,.webp" className="hidden" aria-label="Choose an HDRI file"
+                  onChange={(e) => { addHdri(e.target.files?.[0]); e.target.value = ''; }} />
+              </div>
+              {hdris.length === 0 ? (
+                <p className="text-[11.5px] leading-snug text-slate-500">Add an .hdr or .exr panorama (or a 360° .jpg/.png). It becomes the background and lights your player.</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {hdris.map((h) => (
+                    <span key={h.id} className={cx('flex items-center rounded-lg text-[11.5px] font-semibold ring-1', bgId === 'hdri' && hdriId === h.id ? 'bg-emerald-400/10 text-white ring-emerald-400/70' : 'text-slate-300 ring-white/10')}>
+                      <button onClick={() => { setHdriId(h.id); setBgId('hdri'); }} aria-pressed={bgId === 'hdri' && hdriId === h.id} title={`${h.name} (${(h.size / 1048576).toFixed(1)} MB)`}
+                        className="flex max-w-[170px] items-center gap-1.5 py-1 pl-2 pr-1"><I.Aperture size={13} /><span className="truncate">{h.name.replace(/\.[^.]+$/, '')}</span></button>
+                      <button onClick={() => removeHdri(h)} aria-label={`Remove ${h.name}`} className="px-1.5 py-1 text-slate-500 hover:text-rose-300"><I.X size={12} /></button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {hdriBusy && <p className="mt-1.5 text-[11.5px] text-emerald-300">{hdriBusy}</p>}
+              {backdrop.kind === 'hdri' && (
+                <div className="mt-2.5 space-y-1.5">
+                  <Slider label="Rotate" value={hdriOpts.hdriRotate} min={0} max={360} onChange={(v) => setHdriOpt('hdriRotate', v)} />
+                  <Slider label="Brightness" value={Math.round(hdriOpts.hdriStrength * 100)} min={10} max={300} unit="%" onChange={(v) => setHdriOpt('hdriStrength', v / 100)} />
+                  <Slider label="Blur" value={Math.round(hdriOpts.hdriBlur * 100)} min={0} max={100} unit="%" onChange={(v) => setHdriOpt('hdriBlur', v / 100)} />
+                  <label className="flex items-center gap-2 pt-1 text-[12.5px] text-slate-300"><input type="checkbox" checked={hdriOpts.hdriLights} onChange={(e) => setHdriOpt('hdriLights', e.target.checked)} className="accent-emerald-400" />Add the lighting preset too</label>
+                </div>
+              )}
+            </div>
             {backdrop.kind === 'solid' && (
               <label className="relative mt-2 flex h-8 w-max items-center gap-2 rounded-lg bg-ink-950/70 pl-1.5 pr-3 text-[12px] text-slate-300 ring-1 ring-white/10">
                 <span className="h-5 w-5 rounded" style={{ background: solid }} />Background colour <span className="font-mono text-slate-500">{solid}</span>
                 <input type="color" value={solid} onChange={(e) => setSolid(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Background colour" />
               </label>
             )}
-            <div className="mt-3 flex flex-wrap gap-1.5">{LIGHTS.map((l) => <Chip key={l.id} on={light === l.id} onClick={() => setLight(l.id)}>{l.label}</Chip>)}</div>
+            <div className={cx('mt-3 flex flex-wrap gap-1.5', backdrop.kind === 'hdri' && !hdriOpts.hdriLights && 'pointer-events-none opacity-40')}>{LIGHTS.map((l) => <Chip key={l.id} on={light === l.id} onClick={() => setLight(l.id)}>{l.label}</Chip>)}</div>
             <label className={cx('mt-3 flex items-center gap-2 text-[12.5px] text-slate-300', backdrop.kind === 'clear' && 'opacity-50')}><input type="checkbox" checked={bloom} disabled={backdrop.kind === 'clear'} onChange={(e) => setBloom(e.target.checked)} className="accent-emerald-400" />Glow on bright lights{backdrop.kind === 'clear' && ' (off for transparent)'}</label>
           </Group>
         </div>

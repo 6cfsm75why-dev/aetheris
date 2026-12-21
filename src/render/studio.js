@@ -8,6 +8,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { PlayerObject } from 'skinview3d';
 import { loadSkinToCanvas, loadCapeToCanvas } from 'skinview-utils';
 import { buildRoom } from '../skins/wardrobe';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
 
 const DEG = Math.PI / 180;
 const loadImage = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
@@ -71,6 +73,39 @@ export const BACKDROPS = [
   { id: 'solid', label: 'Solid colour', kind: 'solid' },
   { id: 'clear', label: 'Transparent', kind: 'clear' },
 ];
+/** Backdrop used when one of your own HDRIs is chosen. */
+export const HDRI_BACKDROP = { id: 'hdri', label: 'Your HDRI', kind: 'hdri' };
+
+/**
+ * Turn an HDRI file into a three.js equirectangular texture.
+ * Accepts .hdr (Radiance), .exr (OpenEXR) and ordinary .jpg/.png/.webp panoramas.
+ */
+export async function loadHdri({ name = '', blob }) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  let tex;
+  if (ext === 'hdr' || ext === 'pic') {
+    const loader = new RGBELoader().setDataType(THREE.HalfFloatType);
+    const data = loader.parse(await blob.arrayBuffer());
+    if (!data) throw new Error('That .hdr file could not be read.');
+    tex = new THREE.DataTexture(data.data, data.width, data.height, THREE.RGBAFormat, data.type);
+    tex.colorSpace = THREE.LinearSRGBColorSpace;
+    tex.flipY = true;
+  } else if (ext === 'exr') {
+    const loader = new EXRLoader().setDataType(THREE.HalfFloatType);
+    const data = loader.parse(await blob.arrayBuffer());
+    tex = new THREE.DataTexture(data.data, data.width, data.height, data.format, data.type);
+    tex.colorSpace = THREE.LinearSRGBColorSpace;
+    tex.flipY = false;
+  } else {
+    const url = URL.createObjectURL(blob);
+    try { tex = new THREE.Texture(await loadImage(url)); } finally { URL.revokeObjectURL(url); }
+    tex.colorSpace = THREE.SRGBColorSpace;
+  }
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
 export const LIGHTS = [
   { id: 'studio', label: 'Studio' },
   { id: 'neon', label: 'Neon' },
@@ -153,11 +188,13 @@ export function createStudio(canvas, { width, height, interactive = true, shadow
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, width / height, 1, 1000);
 
+  // Everything that turns with the HDRI rotation slider (the HDRI itself stays fixed in the world).
+  const stage = new THREE.Group(); scene.add(stage);
   const player = new PlayerObject();
   player.backEquipment = null; // no cape unless one is chosen
   player.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  scene.add(player);
-  const seat = buildSeat(); seat.visible = false; scene.add(seat);
+  stage.add(player);
+  const seat = buildSeat(); seat.visible = false; stage.add(seat);
 
   const skinCanvas = document.createElement('canvas'), capeCanvas = document.createElement('canvas');
   let skinTex = null, capeTex = null;
@@ -172,12 +209,15 @@ export function createStudio(canvas, { width, height, interactive = true, shadow
   key.shadow.camera.updateProjectionMatrix();
   const fill = new THREE.DirectionalLight(0xffffff, 0.6);
   const rimL = new THREE.DirectionalLight(0x10b981, 0), rimR = new THREE.DirectionalLight(0x06b6d4, 0);
-  scene.add(hemi, key, key.target, fill, rimL, rimR);
+  stage.add(hemi, key, key.target, fill, rimL, rimR);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  let hdriTex = null, hdriEnv = null;
 
   let backdrop = null, room = null;
   let state = {
     pose: RENDER_POSES[0].pose, frame: FRAMES[0], yaw: 32, pitch: 8, zoom: 1,
     backdrop: BACKDROPS[0], solid: '#10b981', light: 'studio', outer: true, bloom: true,
+    hdriRotate: 0, hdriStrength: 1, hdriBlur: 0, hdriLights: false,
   };
 
   // post-processing: bloom for glowing bits, then tone mapping and sRGB output
@@ -191,6 +231,14 @@ export function createStudio(canvas, { width, height, interactive = true, shadow
   composer.addPass(new OutputPass());
 
   function setLights() {
+    applyLights();
+    if (state.backdrop.kind !== 'hdri') return;
+    // With an HDRI, the picture lights the player. The preset lights stay only if asked (keeps a sharp shadow).
+    const keep = state.hdriLights ? 0.6 : 0;
+    hemi.intensity *= keep; fill.intensity *= keep; rimL.intensity *= keep; rimR.intensity *= keep;
+    key.intensity = state.hdriLights ? key.intensity * 0.6 : 0.9 * state.hdriStrength;
+  }
+  function applyLights() {
     const L = state.light;
     rimL.intensity = rimR.intensity = 0;
     if (L === 'studio') {
@@ -231,7 +279,23 @@ export function createStudio(canvas, { width, height, interactive = true, shadow
       scene.background = new THREE.Color(0x0b0d11);
       scene.fog = new THREE.Fog(0x0b0d11, 140, 320);
     } else if (b.kind === 'solid') { backdrop = buildShadowCatcher(); scene.add(backdrop); scene.background = new THREE.Color(state.solid); }
+    else if (b.kind === 'hdri' && hdriTex) {
+      backdrop = buildShadowCatcher(); scene.add(backdrop);
+      scene.background = hdriTex;
+    }
     else { backdrop = buildShadowCatcher(); scene.add(backdrop); scene.background = null; }
+    applyHdri();
+  }
+
+  function applyHdri() {
+    const on = state.backdrop.kind === 'hdri' && !!hdriEnv;
+    scene.environment = on ? hdriEnv : null;
+    scene.backgroundBlurriness = on ? state.hdriBlur : 0;
+    scene.backgroundIntensity = on ? state.hdriStrength : 1;
+    const k = on ? state.hdriStrength : 1;
+    scene.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => { if (m && 'envMapIntensity' in m) m.envMapIntensity = k; }); });
+    stage.rotation.y = on ? state.hdriRotate * DEG : 0;
+    setLights();
   }
 
   function placeCamera() {
@@ -239,7 +303,7 @@ export function createStudio(canvas, { width, height, interactive = true, shadow
     camera.fov = f.fov;
     camera.aspect = canvas.width && canvas.height ? canvas.width / canvas.height : f.aspect;
     const d = f.dist * state.zoom;
-    const yaw = state.yaw * DEG, pitch = state.pitch * DEG;
+    const yaw = (state.yaw + (state.backdrop.kind === 'hdri' && hdriEnv ? state.hdriRotate : 0)) * DEG, pitch = state.pitch * DEG;
     const ty = f.target + state.pose.lift * (f.id === 'avatar' ? 1 : 0.5);
     camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, ty + Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);
     camera.lookAt(0, ty, 0);
@@ -311,12 +375,22 @@ export function createStudio(canvas, { width, height, interactive = true, shadow
       player.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       invalidate();
     },
+    /** Use an HDRI texture from loadHdri() (or null to remove it). The studio takes ownership. */
+    setHdri(tex) {
+      if (hdriEnv) hdriEnv.dispose();
+      if (hdriTex && hdriTex !== tex) hdriTex.dispose();
+      hdriTex = tex || null;
+      hdriEnv = tex ? pmrem.fromEquirectangular(tex).texture : null;
+      setBackdrop(); placeCamera(); invalidate();
+    },
     /** Change any of: pose, frame, yaw, pitch, zoom, backdrop, solid, light, outer, bloom. */
     set(patch) {
       const prev = state;
       state = { ...state, ...patch };
       if (patch.pose) { applyPose(player, state.pose); seat.visible = !!state.pose.seat; }
-      if (patch.light) setLights();
+      if (patch.light || 'hdriLights' in patch) setLights();
+      if ('hdriStrength' in patch || 'hdriBlur' in patch || 'hdriRotate' in patch) applyHdri();
+      if ('hdriRotate' in patch) placeCamera();
       if (patch.backdrop || (patch.solid && state.backdrop.kind === 'solid')) setBackdrop();
       if ('outer' in patch) player.skin.setOuterLayerVisible(state.outer);
       if (patch.frame !== prev.frame || patch.pose || 'yaw' in patch || 'pitch' in patch || 'zoom' in patch) placeCamera();
@@ -335,7 +409,7 @@ export function createStudio(canvas, { width, height, interactive = true, shadow
       canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onUp);
       canvas.removeEventListener('wheel', onWheel);
       scene.traverse((o) => { o.geometry?.dispose?.(); if (o.material) [].concat(o.material).forEach((m) => { m.map?.dispose?.(); m.dispose?.(); }); });
-      skinTex?.dispose(); capeTex?.dispose(); rt.dispose(); composer.dispose?.();
+      skinTex?.dispose(); capeTex?.dispose(); hdriEnv?.dispose(); hdriTex?.dispose(); pmrem.dispose(); rt.dispose(); composer.dispose?.();
       renderer.dispose(); renderer.forceContextLoss?.();
     },
   };
@@ -360,7 +434,7 @@ function downscale(src, w, h) {
  * Render a still at full quality on its own canvas.
  * `long` is the size of the longer side in pixels; renders 2× larger and scales down when the GPU allows.
  */
-export async function renderStill({ skin, cape, state, long = 2048 }) {
+export async function renderStill({ skin, cape, hdri, state, long = 2048 }) {
   const aspect = state.frame.aspect;
   const w = aspect >= 1 ? long : Math.round(long * aspect);
   const h = aspect >= 1 ? Math.round(long / aspect) : long;
@@ -374,6 +448,7 @@ export async function renderStill({ skin, cape, state, long = 2048 }) {
   try {
     if (skin) await studio.setSkin(skin.data_url, skin.variant);
     if (cape?.src) await studio.setCape(cape.src, cape.mode);
+    if (hdri && state.backdrop.kind === 'hdri') studio.setHdri(await loadHdri(hdri));
     studio.set({ ...state });
     studio.renderNow();
     const out = downscale(canvas, w, h);

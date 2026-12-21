@@ -2,7 +2,10 @@
 import http.server, json, os, sys, urllib.parse
 R = '/home/claude/e2e/mirror'
 SEARCH = json.load(open('/home/claude/e2e/search.json'))
-STATE = {'token_calls': 0, 'skin': None}
+STATE = {'token_calls': 0, 'skin': None, 'cape': 'c1'}
+HT = '0123456789abcdef0123456789abcdef'
+def capes():
+    return [{'id': c, 'state': 'ACTIVE' if STATE['cape'] == c else 'INACTIVE', 'url': f'http://textures.minecraft.net/texture/{c}', 'alias': a} for c, a in (('c1', 'Migrator'), ('c2', 'Pan'))]
 import base64
 LOG = open('/home/claude/e2e/mock.log', 'a')
 class H(http.server.SimpleHTTPRequestHandler):
@@ -18,12 +21,16 @@ class H(http.server.SimpleHTTPRequestHandler):
             hits = [h for h in SEARCH[kind] if q.get('query', [''])[0].lower() in h['title'].lower()]
             return self.send_json({'hits': hits, 'total_hits': len(hits), 'offset': 0, 'limit': 30})
         if u.path == '/api.minecraftservices.com/minecraft/profile':
-            return self.send_json({'id': '0123456789abcdef0123456789abcdef', 'name': 'HaydenTest', 'skins': [STATE['skin']] if STATE['skin'] else []})
+            return self.send_json({'id': HT, 'name': 'HaydenTest', 'skins': [STATE['skin']] if STATE['skin'] else [], 'capes': capes()})
         if u.path.startswith('/api.mojang.com/users/profiles/minecraft/'):
             n = u.path.rsplit('/', 1)[1]
+            if n.lower() == 'haydentest': return self.send_json({'id': HT, 'name': 'HaydenTest'})
             if n.lower() != 'jeb_': return self.send_json({'errorMessage': 'not found'}, 404)
             return self.send_json({'id': '853c80ef3c3749fdaa49938b674adae6', 'name': 'jeb_'})
         if u.path.startswith('/sessionserver.mojang.com/session/minecraft/profile/'):
+            if u.path.endswith(HT):
+                tex = {'textures': {'CAPE': {'url': f"http://textures.minecraft.net/texture/{STATE['cape'] or 'none'}"}}}
+                return self.send_json({'id': HT, 'name': 'HaydenTest', 'properties': [{'name': 'textures', 'value': base64.b64encode(json.dumps(tex).encode()).decode()}]})
             tex = {'textures': {'SKIN': {'url': 'http://textures.minecraft.net/texture/abc', 'metadata': {'model': 'slim'}}}}
             return self.send_json({'id': '853c80ef3c3749fdaa49938b674adae6', 'name': 'jeb_', 'properties': [{'name': 'textures', 'value': base64.b64encode(json.dumps(tex).encode()).decode()}]})
         return super().do_GET()
@@ -49,5 +56,16 @@ class H(http.server.SimpleHTTPRequestHandler):
             STATE['skin'] = {'id': 's1', 'state': 'ACTIVE', 'url': 'http://textures.minecraft.net/texture/applied', 'variant': variant}
             LOG.write(f'SKIN UPLOAD variant={variant} bytes={len(raw)}\n'); LOG.flush()
             return self.send_json({'id': '0123456789abcdef0123456789abcdef', 'name': 'HaydenTest', 'skins': [STATE['skin']]})
+        self.send_json({'error': 'not mocked'}, 404)
+    def do_PUT(self):
+        n = int(self.headers.get('Content-Length') or 0); body = json.loads(self.rfile.read(n) or b'{}')
+        if self.path.endswith('/minecraft/profile/capes/active') and self.headers.get('Authorization', '').startswith('Bearer MC_ACCESS'):
+            STATE['cape'] = body.get('capeId'); LOG.write(f"CAPE EQUIP {STATE['cape']}\n"); LOG.flush()
+            return self.send_json({'id': HT, 'name': 'HaydenTest', 'skins': [], 'capes': capes()})
+        self.send_json({'error': 'not mocked'}, 404)
+    def do_DELETE(self):
+        if self.path.endswith('/minecraft/profile/capes/active'):
+            STATE['cape'] = None; LOG.write('CAPE HIDE\n'); LOG.flush()
+            return self.send_json({'id': HT, 'name': 'HaydenTest', 'skins': [], 'capes': capes()})
         self.send_json({'error': 'not mocked'}, 404)
 http.server.ThreadingHTTPServer(('127.0.0.1', 8765), H).serve_forever()

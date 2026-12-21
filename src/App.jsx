@@ -11,16 +11,18 @@ import Tuner from './views/Tuner';
 import SettingsView from './views/Settings';
 // The Skins tab pulls in three.js, so it's only loaded when first opened.
 const Skins = React.lazy(() => import('./views/Skins'));
+const Capes = React.lazy(() => import('./views/Capes'));
 
 const NAV = [
   { id: 'home', label: 'Library', icon: I.LayoutGrid },
   { id: 'servers', label: 'Servers', icon: I.Server },
   { id: 'browse', label: 'Browse', icon: I.Search },
   { id: 'skins', label: 'Skins', icon: I.Shirt },
+  { id: 'capes', label: 'Capes', icon: I.Flag },
   { id: 'console', label: 'Console', icon: I.SquareTerminal },
   { id: 'performance', label: 'Tuner', icon: I.Gauge },
 ];
-const TITLES = { home: 'Library', servers: 'Server Studio', browse: 'Browse content', skins: 'Skins & wardrobe', console: 'Console & logs', performance: 'Performance & JVM tuner', settings: 'Settings' };
+const TITLES = { home: 'Library', servers: 'Server Studio', browse: 'Browse content', skins: 'Skins & wardrobe', capes: 'Capes', console: 'Console & logs', performance: 'Performance & JVM tuner', settings: 'Settings' };
 
 function Logo() {
   return (
@@ -208,12 +210,13 @@ export default function App() {
       <div className="relative flex min-w-0 flex-1 flex-col overflow-clip">
         <TopBar ctx={ctx} title={TITLES[view]} sys={sys} tasks={tasks} setTasks={setTasks} notifications={notifications} setNotifications={setNotifications}
           drawer={drawer} setDrawer={setDrawer} runningGame={runningGame} />
-        <main ref={mainRef} className={cx('relative flex-1 overflow-y-auto scroll-thin', view === 'console' && 'overflow-hidden', view === 'skins' && 'lg:overflow-hidden')}>
+        <main ref={mainRef} className={cx('relative flex-1 overflow-y-auto scroll-thin', view === 'console' && 'overflow-hidden', (view === 'skins' || view === 'capes') && 'lg:overflow-hidden')}>
           <ErrorBoundary key={view}><div className="fade-up h-full">
             {view === 'home' && <Home ctx={ctx} />}
             {view === 'servers' && <Servers ctx={ctx} />}
             {view === 'browse' && <Browse ctx={ctx} />}
             {view === 'skins' && <React.Suspense fallback={<div className="grid h-full place-items-center text-slate-600"><I.LoaderCircle size={22} className="animate-spin" /></div>}><Skins ctx={ctx} /></React.Suspense>}
+            {view === 'capes' && <React.Suspense fallback={<div className="grid h-full place-items-center text-slate-600"><I.LoaderCircle size={22} className="animate-spin" /></div>}><Capes ctx={ctx} /></React.Suspense>}
             {view === 'console' && <ConsoleView ctx={ctx} />}
             {view === 'performance' && <Tuner ctx={ctx} />}
             {view === 'settings' && <SettingsView ctx={ctx} />}

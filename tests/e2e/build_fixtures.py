@@ -128,3 +128,15 @@ for _name, _base in [('abc', (40, 120, 200)), ('applied', (200, 80, 60))]:
     os.makedirs(f'{R}/textures.minecraft.net/texture', exist_ok=True)
     _im.save(f'{R}/textures.minecraft.net/texture/{_name}', format='PNG')
 print('skin textures written')
+
+# Capes: Mojang capes c1/c2 (64x32) and an OptiFine cape (46x22) for HaydenTest
+os.makedirs(f'{R}/s.optifine.net/capes', exist_ok=True)
+def _cape(path, col, w=64, h=32):
+    im = Image.new('RGBA', (w, h), (40, 40, 40, 255))
+    for y in range(1, 17):
+        for x in range(1, 11): im.putpixel((x, y), col + (255,))
+    im.save(path, format='PNG')
+_cape(f'{R}/textures.minecraft.net/texture/c1', (60, 120, 220))
+_cape(f'{R}/textures.minecraft.net/texture/c2', (230, 180, 40))
+_cape(f'{R}/s.optifine.net/capes/HaydenTest.png', (200, 30, 30), 46, 22)
+print('cape textures written')

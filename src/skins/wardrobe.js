@@ -139,7 +139,8 @@ function buildSeat() {
   return g;
 }
 
-export function createStage(canvas, { width, height }) {
+export function createStage(canvas, { width, height, facing = 'front' }) {
+  const home = facing === 'back' ? Math.PI - 0.5 : -0.45; // which way the player faces at rest
   const viewer = new SkinViewer({
     canvas, width, height,
     enableControls: false,
@@ -189,7 +190,7 @@ export function createStage(canvas, { width, height }) {
 
   // Drag to turn the player, with a little momentum.
   let dragging = false, lastX = 0, vel = 0;
-  viewer.playerWrapper.rotation.y = -0.45;
+  viewer.playerWrapper.rotation.y = home;
   const onDown = (e) => { dragging = true; lastX = e.clientX; vel = 0; canvas.setPointerCapture?.(e.pointerId); canvas.style.cursor = 'grabbing'; };
   const onMove = (e) => {
     const r = canvas.getBoundingClientRect();
@@ -244,10 +245,18 @@ export function createStage(canvas, { width, height }) {
       current = id;
     },
     get pose() { return current; },
+    /** Put a cape (or elytra) on the player, or take it off with null. */
+    async setCape(src, mode = 'cape') {
+      if (!src) { viewer.resetCape(); return; }
+      await viewer.loadCape(src, { backEquipment: mode === 'elytra' ? 'elytra' : 'cape' });
+    },
+    /** Turn the player so the cape faces the camera. */
+    showBack() { vel = 0; viewer.playerWrapper.rotation.y = Math.PI - 0.5; },
+    showFront() { vel = 0; viewer.playerWrapper.rotation.y = -0.45; },
     setPaused(v) { if (viewer.animation) viewer.animation.paused = v; },
     setAutoTurn(v) { autoTurn = v; },
     setOuterLayer(v) { viewer.playerObject.skin.setOuterLayerVisible(v); },
-    resetView() { zoom = 1; vel = 0; viewer.playerWrapper.rotation.y = -0.45; placeCamera(); },
+    resetView() { zoom = 1; vel = 0; viewer.playerWrapper.rotation.y = home; placeCamera(); },
     turn(by) { vel = 0; viewer.playerWrapper.rotation.y += by; },
     setSize(w, h) { viewer.setSize(w, h); fit(w, h); placeCamera(); },
     snapshot() { viewer.render(); return canvas.toDataURL('image/png'); },

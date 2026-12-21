@@ -242,6 +242,34 @@ def _():
     assert a['skin_url'].endswith('/applied') and a['skin_variant'] == 'slim', a
     wait_text('On profile', 20); shot('25-skins-worn')
 
+@step('capes')
+def _():
+    nav('Capes'); wait_text("HaydenTest's capes", 15)
+    wait_text('Migrator', 20); wait_text('OptiFine cape', 20)
+    assert 'Wearing' in body(), 'active official cape marked'
+    time.sleep(2); shot('26-capes')
+    # switch the official cape
+    click_text('Pan'); click_text('Wear this cape')
+    wait_text('Cape changed', 20)
+    assert 'CAPE EQUIP c2' in open('/home/claude/e2e/mock.log').read()
+    # design and save a cape
+    click_text('Design a cape'); wait_text('Cape designer')
+    d.find_element(By.CSS_SELECTOR, "button[aria-label='Colour #ec4899']").click()
+    for x in range(1, 6): d.find_element(By.CSS_SELECTOR, f"button[aria-label='Pixel {x}, 15']").click()
+    shot('27-cape-designer')
+    click_text('Save cape')
+    wait(lambda: os.path.exists(f'{DATA}/gg.aetheris.launcher/capes/capes.json'), 15, msg='cape saved')
+    idx = json.load(open(f'{DATA}/gg.aetheris.launcher/capes/capes.json'))
+    assert len(idx) == 1 and idx[0]['source'] == 'designer', idx
+    png = open(f"{DATA}/gg.aetheris.launcher/capes/{idx[0]['id']}.png", 'rb').read()
+    assert png[:8] == b'\x89PNG\r\n\x1a\n' and int.from_bytes(png[16:20], 'big') == 64 and int.from_bytes(png[20:24], 'big') == 32
+    # elytra view and the wear-in-game guide
+    d.find_element(By.XPATH, "//button[normalize-space(.)='Elytra']").click(); time.sleep(1.5); shot('28-cape-elytra')
+    click_text('Wear in game'); wait_text('Upload it to MinecraftCapes'); click_text('Done')
+    # look up another player
+    inp = d.find_element(By.CSS_SELECTOR, "input[aria-label='Player name']"); inp.send_keys('jeb_', Keys.ENTER)
+    wait_text('jeb_ has no capes from these services', 20)
+
 @step('restart_persist')
 def _():
     d.refresh(); wait_text('Old School', 15); wait_text('Test Fabric', 15)

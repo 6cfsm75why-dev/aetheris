@@ -78,7 +78,7 @@ pub fn http() -> &'static reqwest::Client {
 pub fn url(u: &str) -> String {
     if cfg!(debug_assertions) {
         if let Ok(m) = std::env::var("AETHERIS_MIRROR") {
-            if let Some(rest) = u.strip_prefix("https://") {
+            if let Some(rest) = u.strip_prefix("https://").or_else(|| u.strip_prefix("http://")) {
                 return format!("{}/{}", m.trim_end_matches('/'), rest);
             }
         }

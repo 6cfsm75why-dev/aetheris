@@ -1,0 +1,24 @@
+Compiled from "Screenshot.java"
+public class net.minecraft.client.Screenshot {
+  private static final org.slf4j.Logger LOGGER;
+  public static final java.lang.String SCREENSHOT_DIR;
+  private int rowHeight;
+  private final java.io.DataOutputStream outputStream;
+  private final byte[] bytes;
+  private final int width;
+  private final int height;
+  private java.io.File file;
+  public static void grab(java.io.File, com.mojang.blaze3d.pipeline.RenderTarget, java.util.function.Consumer<net.minecraft.network.chat.Component>);
+  public static void grab(java.io.File, java.lang.String, com.mojang.blaze3d.pipeline.RenderTarget, java.util.function.Consumer<net.minecraft.network.chat.Component>);
+  private static void _grab(java.io.File, java.lang.String, com.mojang.blaze3d.pipeline.RenderTarget, java.util.function.Consumer<net.minecraft.network.chat.Component>);
+  public static com.mojang.blaze3d.platform.NativeImage takeScreenshot(com.mojang.blaze3d.pipeline.RenderTarget);
+  private static java.io.File getFile(java.io.File);
+  public net.minecraft.client.Screenshot(java.io.File, int, int, int) throws java.io.IOException;
+  public void addRegion(java.nio.ByteBuffer, int, int, int, int);
+  public void saveRow() throws java.io.IOException;
+  public java.io.File close() throws java.io.IOException;
+  private static void method_1661(com.mojang.blaze3d.platform.NativeImage, java.io.File, java.util.function.Consumer);
+  private static net.minecraft.network.chat.Style method_1664(java.io.File, net.minecraft.network.chat.Style);
+  private static void method_22691(java.io.File, java.lang.String, com.mojang.blaze3d.pipeline.RenderTarget, java.util.function.Consumer);
+  static {};
+}

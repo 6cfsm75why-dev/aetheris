@@ -1,0 +1,4 @@
+Compiled from "ScreenArea.java"
+public interface net.minecraft.client.gui.render.state.ScreenArea {
+  public abstract net.minecraft.client.gui.navigation.ScreenRectangle bounds();
+}

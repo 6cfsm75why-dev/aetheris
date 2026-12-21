@@ -17,9 +17,9 @@ public final class Poses {
         float headX = p[0], headY = p[1];
         // phone hand: reaching out and slightly down to the side, so it leaves the frame at the bottom corner
         // (like holding a phone at arm's length) instead of covering the face
-        p[3] = -1.22f + headX * 0.7f;
-        p[4] = headY + 0.32f;
-        p[5] = 0.12f;
+        p[3] = headX + Selfie.armPitch;
+        p[4] = headY + Selfie.armYaw;
+        p[5] = 0f;
         switch (pose) {
             case 1 -> { // wave
                 p[6] = -0.15f; p[7] = 0.1f; p[8] = -2.55f + (float) Math.sin(age * 0.55f) * 0.38f;

@@ -128,7 +128,32 @@ public final class Selfie {
         double dx = tx - cx, dy = ty - cy, dz = tz - cz;
         double camYaw = Math.toDegrees(Math.atan2(-dx, dz));
         double camPitch = Math.toDegrees(Math.atan2(-dy, Math.sqrt(dx * dx + dz * dz)));
+        aimArm(ex, ey, ez, yaw, pitch, cx, cy, cz, rx, rz);
         return new double[] { cx, cy, cz, camYaw, camPitch };
+    }
+
+    /** Phone arm angles relative to where the head points (radians), worked out each frame from the camera. */
+    public static volatile float armPitch = -1.2f, armYaw = 0.3f;
+
+    /**
+     * Aim the phone arm from the right shoulder at a point past the bottom corner of the picture (below the camera and
+     * out to the player's right, which is the photo's left). The hand is then always just out of shot, so the arm runs
+     * off the edge of the frame, like it's holding the camera.
+     */
+    static void aimArm(double ex, double ey, double ez, float yaw, float pitch, double cx, double cy, double cz, double rx, double rz) {
+        // shoulder: 5 px to the right of the eyes and 4 px down
+        double sx = ex + rx * 0.31, sy = ey - 0.25, sz = ez + rz * 0.31;
+        // aim point: well below the camera and out to the side, scaled so it stays off-frame when zoomed out
+        double below = 0.75 + dist * 0.25, side = 0.30 + dist * 0.12;
+        double ax = cx + rx * side, ay = cy - below, az = cz + rz * side;
+        double vx = ax - sx, vy = ay - sy, vz = az - sz;
+        // express the arm direction in the head's frame (forward, right, up)
+        double py = Math.toRadians(yaw), pp = Math.toRadians(pitch);
+        double fx = -Math.sin(py) * Math.cos(pp), fy = -Math.sin(pp), fz = Math.cos(py) * Math.cos(pp);
+        double ux = -Math.sin(py) * Math.sin(pp), uy = Math.cos(pp), uz = Math.cos(py) * Math.sin(pp);
+        double fwd = vx * fx + vy * fy + vz * fz, rgt = vx * rx + vz * rz, up = vx * ux + vy * uy + vz * uz;
+        armPitch = (float) (-Math.PI / 2 + Math.atan2(-up, Math.sqrt(fwd * fwd + rgt * rgt)));
+        armYaw = (float) Math.atan2(rgt, Math.max(0.05, fwd));
     }
 
     // ------------------------------------------------------------------ the selfie screen

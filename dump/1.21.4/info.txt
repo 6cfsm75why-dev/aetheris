@@ -1,31 +1,18 @@
-jar: 
- - Java 26 support
- - Non-class-based JVM tests
- - Enhanced console progress bar
-
-For more details see https://docs.gradle.org/9.4.0/release-notes.html
-
+jar: /home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.21.4-loom.mappings.1_21_4.layered+hash.1465119081-v2/minecraft-merged-1.21.4-loom.mappings.1_21_4.layered+hash.1465119081-v2.jar
 Starting a Gradle Daemon (subsequent builds will be faster)
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797866250204.json
 
-[Incubating] Problems report is available at: file:///home/runner/work/aetheris/aetheris/selfie/build/reports/problems/problems-report.html
+> Configure project :
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-FAILURE: Build failed with an exception.
+> Task :compileJava
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797866332846.json
 
-* What went wrong:
-A problem occurred configuring root project 'aetheris-selfie'.
-> Could not resolve all artifacts for configuration 'classpath'.
-   > Could not resolve net.fabricmc:fabric-loom:1.20.2.
-     Required by:
-         buildscript of root project 'aetheris-selfie'
-      > Plugin net.fabricmc:fabric-loom:1.20.2 requires at least Gradle 9.9.0. This build uses Gradle 9.4.0.
-
-* Try:
-> Upgrade to at least Gradle 9.9.0. See the instructions at https://docs.gradle.org/9.4.0/userguide/upgrading_version_8.html#sub:updating-gradle.
-> Downgrade plugin net.fabricmc:fabric-loom:1.20.2 to an older version compatible with Gradle 9.4.0.
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 7s
+BUILD SUCCESSFUL in 57s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
